@@ -4,6 +4,8 @@
 // samples.  When fs > 2 f the ideal (sinc) reconstruction returns the original
 // tone; otherwise the tone folds to the alias frequency |f - k fs| inside
 // [0, fs/2].  The spectrum panel shows the copies at k fs +/- f that cause it.
+// Ported to p5.js 2.3.2.  Curves are stroked directly on the 2D canvas context so
+// that the 50 or so sinc pulses of the "Show sinc pulses" option stay fast.
 
 // ---- canvas layout (standard MicroSim regions) ----
 let canvasWidth = 670;
@@ -38,13 +40,17 @@ function setup() {
 
   sincCheckbox = createCheckbox(' Show sinc pulses', false);
 
+  freqSlider.attribute('aria-label', 'Signal frequency fmax in hertz');
+  rateSlider.attribute('aria-label', 'Sampling rate fs in hertz');
+  reconSelect.attribute('aria-label', 'Reconstruction method');
+
   const mainElement = document.querySelector('main');
   [freqSlider, rateSlider, reconSelect, sincCheckbox].forEach(c => c.parent(mainElement));
   positionControls();
 
   describe('Four plots: a continuous sine wave, its samples, the signal reconstructed from the samples, ' +
     'and the frequency spectrum with the Nyquist frequency marked. A banner states whether the sampling ' +
-    'rate is high enough or the tone is aliased to a lower frequency.', LABEL);
+    'rate is high enough or the tone is aliased to a lower frequency.');
 }
 
 // ---------------------------------------------------------------------------
@@ -129,8 +135,10 @@ function draw() {
   const a = analyze(freqSlider.value(), rateSlider.value());
   const kind = reconSelect.value();
   const statusColor = a.status === 'ok' ? 'darkgreen' : 'firebrick';
-  if (kind === 'ideal') sincCheckbox.removeAttribute('disabled');
-  else sincCheckbox.attribute('disabled', '');
+  // the sinc pulses only exist for the ideal reconstruction, so disable the real <input> otherwise
+  const sincInput = sincCheckbox.elt.querySelector('input');
+  if (sincInput) sincInput.disabled = kind !== 'ideal';
+  sincCheckbox.style('opacity', kind === 'ideal' ? '1' : '0.45');
 
   const left = 46, right = 16;
   const pw = canvasWidth - left - right;
@@ -222,36 +230,56 @@ function timeFrame(p, showTicks) {
   return { X: X, Y: Y };
 }
 
-function caption(p, str, col, rightText) {
+// Panel caption.  `lefts` and `rights` are lists of wordings, longest first; the fullest
+// right-hand text is kept and the left-hand text is shortened until both fit the panel.
+function caption(p, lefts, col, rights) {
+  lefts = [].concat(lefts);
+  rights = [].concat(rights);
+  const leftSize = canvasWidth < 600 ? 11 : 13;
+  let li = lefts.length - 1, ri = rights.length - 1;
+  search:
+  for (let j = 0; j < rights.length; j++) {      // keep the fullest right-hand text, shorten the left one
+    for (let i = 0; i < lefts.length; i++) {
+      textSize(leftSize);
+      textStyle(BOLD);
+      const wl = fontWidth(lefts[i]);
+      textSize(12);
+      textStyle(NORMAL);
+      const wr = fontWidth(rights[j]);
+      if (wl + wr + 14 <= p.w) { li = i; ri = j; break search; }
+    }
+  }
   noStroke();
-  textSize(canvasWidth < 600 ? 11 : 13);
+  textSize(leftSize);
   fill(col);
   textStyle(BOLD);
   textAlign(LEFT, BOTTOM);
-  text(str, p.x, p.y - 4);
+  text(lefts[li], p.x, p.y - 4);
   textStyle(NORMAL);
-  if (rightText) {
+  if (rights[ri]) {
     fill('black');
     textSize(12);
     textAlign(RIGHT, BOTTOM);
-    text(rightText, p.x + p.w, p.y - 4);
+    text(rights[ri], p.x + p.w, p.y - 4);
   }
 }
 
+// Strokes y = fn(t) across the panel with one path on the 2D context (colors are CSS names).
 function drawCurve(p, s, fn, col, weight, dashed) {
-  stroke(col);
-  strokeWeight(weight);
-  noFill();
-  if (dashed) drawingContext.setLineDash([5, 4]);
-  beginShape();
-  const n = Math.max(400, Math.floor(p.w * 2));
+  const ctx = drawingContext;
+  const n = Math.max(300, Math.floor(p.w));
+  ctx.save();
+  ctx.strokeStyle = col;
+  ctx.lineWidth = weight;
+  ctx.setLineDash(dashed ? [5, 4] : []);
+  ctx.beginPath();
   for (let i = 0; i <= n; i++) {
     const t = T_WINDOW * i / n;
-    vertex(s.X(t), s.Y(fn(t)));
+    if (i === 0) ctx.moveTo(s.X(t), s.Y(fn(t)));
+    else ctx.lineTo(s.X(t), s.Y(fn(t)));
   }
-  endShape();
-  drawingContext.setLineDash([]);
-  strokeWeight(1);
+  ctx.stroke();
+  ctx.restore();
 }
 
 function sampleCount(a) { return Math.floor(T_WINDOW * a.fs + 1e-9); }
@@ -262,7 +290,8 @@ function drawContinuous(p, a) {
   stroke('lightsalmon');
   for (let n = 0; n <= sampleCount(a); n++) line(s.X(n / a.fs), p.y + p.h - 8, s.X(n / a.fs), p.y + p.h);
   drawCurve(p, s, t => original(a, t), 'blue', 2, false);
-  caption(p, 'Continuous signal x(t) = sin(2π·fmax·t),  fmax = ' + a.f + ' Hz', 'blue', 't (ms)');
+  caption(p, ['Continuous signal x(t) = sin(2π·fmax·t),  fmax = ' + a.f + ' Hz',
+    'Continuous signal x(t),  fmax = ' + a.f + ' Hz', 'x(t),  fmax = ' + a.f + ' Hz'], 'blue', 't (ms)');
 }
 
 function drawSamples(p, a) {
@@ -278,37 +307,45 @@ function drawSamples(p, a) {
     circle(x, y, 6);
   }
   strokeWeight(1);
-  caption(p, 'Samples x[n] = x(n·Ts),  Ts = 1/fs = ' + (1000 / a.fs).toFixed(1) + ' ms', 'chocolate', 't (ms)');
+  const ts = (1000 / a.fs).toFixed(1);
+  caption(p, ['Samples x[n] = x(n·Ts),  Ts = 1/fs = ' + ts + ' ms', 'Samples x[n],  Ts = ' + ts + ' ms',
+    'x[n],  Ts = ' + ts + ' ms'], 'chocolate', 't (ms)');
 }
 
 function drawReconstruction(p, a, kind, statusColor) {
   const s = timeFrame(p, true);
   drawCurve(p, s, t => original(a, t), 'lightsteelblue', 1, true);
 
-  // the individual sinc pulses whose sum is the ideal reconstruction
-  if (kind === 'ideal' && sincCheckbox.checked() && !a.allZero) {
+  const fn = kind === 'ideal' ? (t => idealReconstruction(a, t)) : (t => practicalReconstruction(a, t, kind));
+  drawCurve(p, s, fn, statusColor, 2.5, false);
+
+  // the individual sinc pulses whose sum is the ideal reconstruction (drawn over the sum so they stay visible)
+  const showPulses = kind === 'ideal' && sincCheckbox.checked() && !a.allZero;
+  if (showPulses) {
     const count = sampleCount(a);
     const extra = Math.min(6, Math.ceil(a.fs * 0.03));
     for (let n = -extra; n <= count + extra; n++) {
       const xn = sampleValue(a, n);
       if (Math.abs(xn) < 1e-9) continue;
-      drawCurve(p, s, t => xn * sinc(a.fs * t - n), 'darkgray', 1, false);
+      drawCurve(p, s, t => xn * sinc(a.fs * t - n), 'dimgray', 1, false);
     }
   }
 
-  const fn = kind === 'ideal' ? (t => idealReconstruction(a, t)) : (t => practicalReconstruction(a, t, kind));
-  drawCurve(p, s, fn, statusColor, 2.5, false);
   noStroke();
   fill('chocolate');
   for (let n = 0; n <= sampleCount(a); n++) circle(s.X(n / a.fs), s.Y(sampleValue(a, n)), 5);
 
-  let name = 'Reconstructed signal';
+  let names;
   if (kind === 'ideal') {
-    name += a.allZero ? ': zero' : ': a ' + formatHz(a.alias) + ' Hz sine' + (a.status === 'aliased' ? ' (alias)' : '');
+    const what = a.allZero ? 'zero' : 'a ' + formatHz(a.alias) + ' Hz sine' + (a.status === 'aliased' ? ' (alias)' : '');
+    names = ['Reconstructed signal: ' + what, 'Reconstructed: ' + what];
   } else {
-    name += kind === 'zoh' ? ' (zero-order hold)' : ' (linear interpolation)';
+    const how = kind === 'zoh' ? 'zero-order hold' : 'linear interpolation';
+    names = ['Reconstructed signal (' + how + ')', 'Reconstructed (' + how + ')'];
   }
-  caption(p, name, statusColor, canvasWidth < 600 ? 't (ms)' : 'dashed: original x(t)     t (ms)');
+  const rights = ['dashed: original x(t)     t (ms)', 't (ms)'];
+  if (showPulses) rights.unshift('grey: x[n]·sinc pulses     dashed: original x(t)     t (ms)');
+  caption(p, names, statusColor, rights);
 }
 
 function drawSpectrum(p, a, kind, statusColor) {
@@ -412,7 +449,7 @@ function drawSpectrum(p, a, kind, statusColor) {
   // marker labels, kept inside the plot and on separate rows so they cannot collide
   const tag = (str, f, row, col) => {
     noStroke();
-    const w = textWidth(str) + 6;
+    const w = fontWidth(str) + 6;
     const tx = constrain(X(f) + 3, p.x + 2, p.x + p.w - w - 2);
     fill(255, 255, 255, 215);
     rect(tx, p.y + 3 + row * 15, w, 14, 3);
@@ -425,9 +462,10 @@ function drawSpectrum(p, a, kind, statusColor) {
   if (a.fs <= F_AXIS) tag('fs = ' + a.fs + ' Hz', a.fs, 2, 'purple');
   if (a.status === 'aliased' && !a.allZero) tag('alias ' + formatHz(a.alias) + ' Hz', a.alias, 3, 'firebrick');
 
-  const narrow = canvasWidth < 600;
-  caption(p, narrow ? 'Spectrum' : 'Spectrum: copies of the tone at k·fs ± fmax (grey), reconstruction output (colored)',
-    'black', narrow ? 'dashed: filter gain' : 'dashed: filter gain');
+  caption(p, ['Spectrum: grey = copies of the tone at k·fs ± fmax;  colored = reconstruction output (orange: above fNyq)',
+      'Spectrum: grey = copies at k·fs ± fmax;  colored = output (orange: above fNyq)',
+      'Spectrum: grey = copies of the tone;  colored = output', 'Spectrum'],
+    'black', ['height = amplitude     dashed: filter gain', 'dashed: filter gain']);
 }
 
 function drawControlLabels(a) {
@@ -452,11 +490,31 @@ function positionControls() {
   freqSlider.size(canvasWidth - labelW - margin);
   rateSlider.position(labelW, drawHeight + 42);
   rateSlider.size(canvasWidth - labelW - margin);
-  const selectLeft = narrow ? 75 : 135;
-  reconSelect.position(selectLeft, drawHeight + 76);
-  reconSelect.style('max-width', (narrow ? 150 : 260) + 'px');
-  sincCheckbox.position(narrow ? selectLeft + 158 : selectLeft + 270, drawHeight + 78);
-  sincCheckbox.style('font-size', narrow ? '12px' : '16px');
+  if (narrow) {
+    // 12 px select next to a short checkbox label so the longest option is not clipped on a phone
+    const selectLeft = 64;
+    const checkboxW = 90;
+    const selectW = constrain(canvasWidth - selectLeft - checkboxW - 14, 110, 180);
+    reconSelect.position(selectLeft, drawHeight + 76);
+    reconSelect.style('width', selectW + 'px');
+    reconSelect.style('font-size', '12px');
+    sincCheckbox.position(selectLeft + selectW + 8, drawHeight + 78);
+    sincCheckbox.style('font-size', '12px');
+    setCheckboxLabel(' Sinc pulses');
+  } else {
+    reconSelect.position(135, drawHeight + 76);
+    reconSelect.style('width', 'auto');
+    reconSelect.style('font-size', '');
+    sincCheckbox.position(135 + 270, drawHeight + 78);
+    sincCheckbox.style('font-size', '16px');
+    setCheckboxLabel(' Show sinc pulses');
+  }
+}
+
+// The text of a p5 checkbox lives in a <span> inside its <label>.
+function setCheckboxLabel(str) {
+  const span = sincCheckbox.elt.querySelector('span');
+  if (span && span.textContent !== str) span.textContent = str;
 }
 
 function windowResized() {

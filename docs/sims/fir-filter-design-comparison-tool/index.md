@@ -6,7 +6,7 @@ og:image: /sims/fir-filter-design-comparison-tool/fir-filter-design-comparison-t
 twitter:image: /sims/fir-filter-design-comparison-tool/fir-filter-design-comparison-tool.png
 social:
    cards: false
-quality_score: 90
+quality_score: 100
 ---
 
 # FIR Filter Design Comparison Tool
@@ -37,7 +37,7 @@ same specification and overlays them so that you can compare design methods dire
     - **Frequency sampling**: $N$ amplitude samples $H[k]$ at $\omega_k = 2\pi k/N$ (1 in the pass band, 0 in the stop
       band) followed by an inverse DFT. The **transition sample** $T_1$ sets the first stop-band sample next to each band edge.
     - **Parks-McClellan**: the optimal equiripple design for pass and stop bands separated by a transition band of
-      width $\Delta\omega$ centred on the cutoff, with equal weights.
+      width $\Delta\omega$ centered on the cutoff, with equal weights.
 - The **right plot** shows $|H(e^{j\omega})|$ evaluated at 2049 frequencies in dB, on a linear scale, or zoomed on the
   passband. The **left plot** shows the impulse response $h[n]$, the zeros of $H(z)$, the phase or the group delay.
 - The **table** reports each design's transition width $\Delta\omega$, passband ripple and stop-band attenuation. For a
@@ -110,8 +110,8 @@ stays near 54 dB (53.6, 53.7 and 53.9 dB). Now choose the Kaiser window with $N 
 (predicted 81.3 dB and 0.204π). The shape parameter $\beta$, not $N$, sets the attenuation.
 
 **Activity 3: The transition sample (10 min).** Watch Design B (frequency sampling, $N = 51$). Set $T_1 = 0$: the
-attenuation drops to 16.4 dB and the passband ripple grows to 2.29 dB, even though every frequency sample is exactly 0 or
-1. Sweep $T_1$ upward: the attenuation peaks at 42.9 dB for $T_1 = 0.38$ (39.7 dB at 0.40) and falls again to 22.0 dB
+attenuation drops to 16.4 dB and the passband ripple grows to 2.29 dB, even though every frequency sample is exactly
+0 or 1. Sweep $T_1$ upward: the attenuation peaks at 42.9 dB for $T_1 = 0.38$ (39.7 dB at 0.40) and falls again to 22.0 dB
 at $T_1 = 0.70$. Use **Passband zoom** to see the ripple between the samples.
 
 **Activity 4: Which method needs the fewest taps? (10 min).** Keep A at Hamming, $N = 51$ (53.7 dB, $\Delta\omega =$

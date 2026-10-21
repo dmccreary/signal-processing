@@ -384,3 +384,5 @@ The Least Mean Squares algorithm provides computational simplicity and robustnes
 Practical applications demonstrate the power of adaptive techniques across diverse domains. Adaptive noise cancellation removes interference by exploiting correlation structure, echo cancellation eliminates acoustic and line echoes enabling full-duplex communication, adaptive equalization compensates for channel distortion in data transmission, and system identification estimates unknown system characteristics from measurements.
 
 Understanding these adaptive filtering fundamentals equips you to design intelligent signal processing systems that respond automatically to their environments, track time-varying characteristics, and optimize performance without requiring complete a priori knowledge of signal and system properties. The next chapter builds on these foundations by examining random signal characteristics and statistical processing methods that underpin adaptive algorithm analysis and design.
+
+[See Annotated References](./references.md)

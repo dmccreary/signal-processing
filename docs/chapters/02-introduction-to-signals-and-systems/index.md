@@ -317,3 +317,5 @@ This chapter has established the fundamental concepts of signals and systems tha
 Fundamental signal types including the unit step function, unit impulse function, sinusoids, and exponentials serve as building blocks for representing and analyzing more complex signals. Signal parameters such as amplitude, frequency, phase, duration, energy, and power quantify signal characteristics and enable rigorous analysis of signal behavior. Basic signal operations including time shifting and time scaling provide the tools for manipulating signals to extract information and prepare data for processing.
 
 Understanding these foundational concepts enables students to progress to more advanced topics including system properties, convolution operations, frequency domain analysis, and digital signal processing techniques. The mathematical framework established here applies across diverse application domains from communications and control to biomedical engineering and financial analysis, demonstrating the power and generality of signal processing theory.
+
+[See Annotated References](./references.md)

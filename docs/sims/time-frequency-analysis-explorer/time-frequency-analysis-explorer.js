@@ -84,7 +84,7 @@ function setup() {
   specCanvas = document.createElement('canvas');
 
   describe('A waveform with a movable time cursor, a spectrogram with time across and frequency upward, ' +
-    'and beside it the spectrum of the frame at the cursor. Sliders set the window length and the overlap of the short-time Fourier transform.', LABEL);
+    'and beside it the spectrum of the frame at the cursor. Sliders set the window length and the overlap of the short-time Fourier transform.');
 }
 
 // ---------------------------------------------------------------------------
@@ -280,7 +280,7 @@ function draw() {
   updateImage(s);
 
   const narrow = canvasWidth < 600;
-  const left = 52, right = 14, gap = narrow ? 8 : 12;
+  const left = narrow ? 52 : 58, right = 14, gap = narrow ? 8 : 12;
   const sideW = narrow ? 84 : 150;
   const mainW = canvasWidth - left - right - gap - sideW;
   panels.wave = { x: left, y: 80, w: mainW, h: 60 };
@@ -306,6 +306,23 @@ function draw() {
   drawControlLabels(s);
 }
 
+// p5 2.x textWidth() measures tight glyph bounds and drops spaces; fontWidth() gives the advance width.
+function strWidth(str) {
+  return (typeof fontWidth === 'function') ? fontWidth(str) : textWidth(str);
+}
+
+// Text with a thin white outline so that it stays readable over a curve.
+function haloText(str, x, y, col) {
+  fill('white');
+  for (const dx of [-1, 0, 1]) {
+    for (const dy of [-1, 0, 1]) {
+      if (dx !== 0 || dy !== 0) text(str, x + dx, y + dy);
+    }
+  }
+  fill(col);
+  text(str, x, y);
+}
+
 function fmtNum(v, digits) { return String(parseFloat(v.toFixed(digits))); }
 
 function drawBanner(s) {
@@ -322,7 +339,7 @@ function drawBanner(s) {
   textStyle(BOLD);
   let msg = options[options.length - 1];
   for (const o of options) {
-    if (textWidth(o) <= canvasWidth - 36) { msg = o; break; }
+    if (strWidth(o) <= canvasWidth - 36) { msg = o; break; }
   }
   textStyle(NORMAL);
   stroke('steelblue');
@@ -339,19 +356,39 @@ function drawBanner(s) {
   textStyle(NORMAL);
 }
 
-function caption(p, str, col, rightText) {
+// Caption above a panel. `lefts` and `rights` are candidate strings from longest to shortest;
+// the longest pair that fits in the panel width is used, so the two texts never collide.
+function caption(p, lefts, col, rights) {
+  const narrow = canvasWidth < 600;
+  const leftSize = narrow ? 11 : 14, rightSize = narrow ? 10 : 12;
+  lefts = [].concat(lefts);
+  rights = [].concat(rights || ['']);
+  rights.push('');
   noStroke();
-  textSize(canvasWidth < 600 ? 11 : 13);
+  let left = lefts[lefts.length - 1], right = '';
+  let found = false;
+  for (const l of lefts) {
+    textSize(leftSize);
+    textStyle(BOLD);
+    const wl = strWidth(l);
+    textStyle(NORMAL);
+    textSize(rightSize);
+    for (const r of rights) {
+      if (wl + (r ? strWidth(r) + 10 : 0) <= p.w) { left = l; right = r; found = true; break; }
+    }
+    if (found) break;
+  }
+  textSize(leftSize);
   fill(col);
   textStyle(BOLD);
   textAlign(LEFT, BOTTOM);
-  text(str, p.x, p.y - 4);
+  text(left, p.x, p.y - 4);
   textStyle(NORMAL);
-  if (rightText) {
+  if (right) {
     fill('black');
-    textSize(canvasWidth < 600 ? 10 : 12);
+    textSize(rightSize);
     textAlign(RIGHT, BOTTOM);
-    text(rightText, p.x + p.w, p.y - 4);
+    text(right, p.x + p.w, p.y - 4);
   }
 }
 
@@ -363,7 +400,7 @@ function drawWaveform(p, s, mSel) {
   stroke('silver');
   strokeWeight(1);
   rect(p.x, p.y, p.w, p.h);
-  textSize(12);
+  textSize(canvasWidth < 600 ? 12 : 13);
   for (const v of [-1, 0, 1]) {
     stroke(v === 0 ? 'gray' : 'gainsboro');
     line(p.x, Y(v), p.x + p.w, Y(v));
@@ -396,8 +433,8 @@ function drawWaveform(p, s, mSel) {
   strokeWeight(1.5);
   line(X(s.centre(mSel)), p.y, X(s.centre(mSel)), p.y + p.h);
   strokeWeight(1);
-  caption(p, canvasWidth < 600 ? 'Waveform x[n]' : 'Waveform x[n], frame at the cursor shaded',
-    'steelblue', canvasWidth < 600 ? 'drag: move cursor' : 'drag to move the cursor');
+  caption(p, ['Waveform x[n], frame at the cursor shaded', 'Waveform x[n]'], 'steelblue',
+    ['drag to move the cursor', 'drag: move cursor']);
 }
 
 function drawInfo(p, s, mSel) {
@@ -408,11 +445,14 @@ function drawInfo(p, s, mSel) {
   noStroke();
   fill('black');
   textAlign(LEFT, CENTER);
-  textSize(narrow ? 10 : 12);
   const hopMs = fmtNum(1000 * s.hop / FS, 2);
   const lines = narrow
     ? ['t = ' + s.centre(mSel).toFixed(3) + ' s', 'frame ' + mSel + ' / ' + (s.frames - 1), 'H = ' + s.hop + ' samples']
     : ['Cursor: t = ' + s.centre(mSel).toFixed(3) + ' s', 'Frame m = ' + mSel + ' of 0…' + (s.frames - 1), 'Hop H = ' + s.hop + ' = ' + hopMs + ' ms'];
+  // largest font (13 px at most) for which the longest line fits inside the box
+  let size = narrow ? 11 : 13;
+  textSize(size);
+  while (size > 9 && Math.max(...lines.map(strWidth)) > p.w - 10) { size--; textSize(size); }
   for (let i = 0; i < 3; i++) text(lines[i], p.x + 6, p.y + 12 + i * 18);
 }
 
@@ -441,7 +481,7 @@ function drawSpectrogram(p, s, mSel) {
   ctx.imageSmoothingEnabled = true;
 
   // axes
-  textSize(12);
+  textSize(narrow ? 12 : 13);
   noStroke();
   fill('black');
   for (let f = 0; f <= 4000; f += 1000) {
@@ -452,11 +492,11 @@ function drawSpectrogram(p, s, mSel) {
     textAlign(j === 0 ? LEFT : (j === 5 ? RIGHT : CENTER), TOP);
     text(fmtNum(j / 5, 1), X(j / 5), p.y + p.h + 4);
   }
-  textSize(13);
+  textSize(narrow ? 13 : 14);
   textAlign(CENTER, TOP);
-  text('Time (s)', p.x + p.w / 2, p.y + p.h + 19);
+  text('Time (s)', p.x + p.w / 2, p.y + p.h + (narrow ? 19 : 20));
   push();
-  translate(13, p.y + p.h / 2);
+  translate(narrow ? 13 : 12, p.y + p.h / 2);
   rotate(-HALF_PI);
   textAlign(CENTER, CENTER);
   text('Frequency (Hz)', 0, 0);
@@ -469,7 +509,7 @@ function drawSpectrogram(p, s, mSel) {
   strokeWeight(1);
 
   // pointer readout
-  let rightText = narrow ? '' : 'point at the image for a readout';
+  let rightText = ['point at the image for a readout', 'point for a readout'];
   if (mouseX >= p.x && mouseX <= p.x + p.w && mouseY >= p.y && mouseY <= p.y + p.h) {
     const t = (mouseX - p.x) / p.w * DURATION, f = (p.y + p.h - mouseY) / p.h * FS / 2;
     const m = constrain(Math.round((t * FS - s.n / 2) / s.hop), 0, s.frames - 1);
@@ -479,11 +519,12 @@ function drawSpectrogram(p, s, mSel) {
     drawingContext.setLineDash([3, 3]);
     line(p.x, mouseY, p.x + p.w, mouseY);
     drawingContext.setLineDash([]);
-    rightText = fmtNum(s.centre(m), 3) + ' s, ' + fmtNum(k * s.df, 0) + ' Hz: ' +
-      (20 * Math.log10(Math.max(a, 1e-9))).toFixed(1).replace('-', '−') + ' dB';
+    const db = 20 * Math.log10(Math.max(a, 1e-9));
+    rightText = [fmtNum(s.centre(m), 3) + ' s, ' + fmtNum(k * s.df, 0) + ' Hz: ' +
+      (db < -120 ? '< −120' : db.toFixed(1).replace('-', '−')) + ' dB'];
   }
   const names = { db: 'magnitude in dB', linear: 'magnitude', power: 'power' };
-  caption(p, narrow ? 'Spectrogram' : 'Spectrogram: ' + names[scaleSelect.value()] + ' of X[m, k]', 'black', rightText);
+  caption(p, ['Spectrogram: ' + names[scaleSelect.value()] + ' of X[m, k]', 'Spectrogram'], 'black', rightText);
 }
 
 // Spectrum of the frame at the cursor, drawn sideways so that it shares the frequency axis of the spectrogram.
@@ -520,10 +561,9 @@ function drawFrameSpectrum(p, s, mSel) {
   line(p.x, Y(fTrue), p.x + p.w, Y(fTrue));
   drawingContext.setLineDash([]);
   noStroke();
-  fill('dimgray');
-  textSize(narrow ? 10 : 12);
+  textSize(narrow ? 10 : 13);
   textAlign(LEFT, BOTTOM);
-  text((narrow ? '' : 'signal: ') + Math.round(fTrue) + ' Hz', p.x + 3, Y(fTrue) - 2);
+  haloText((narrow ? '' : 'signal: ') + Math.round(fTrue) + ' Hz', p.x + 3, Y(fTrue) - 2, 'dimgray');
 
   // colour bar under the level axis: the same scale as the spectrogram colours
   const barY = p.y + p.h + 3;
@@ -534,14 +574,14 @@ function drawFrameSpectrum(p, s, mSel) {
   }
   noStroke();
   fill('black');
-  textSize(narrow ? 10 : 12);
+  textSize(narrow ? 10 : 13);
   const ends = scale === 'db' ? ['−' + DB_RANGE + ' dB', '0 dB'] : ['0', 'max'];
   textAlign(LEFT, TOP);
   text(ends[0], p.x, barY + 11);
   textAlign(RIGHT, TOP);
   text(ends[1], p.x + p.w, barY + 11);
 
-  caption(p, narrow ? 'Frame' : 'Spectrum at the cursor', 'crimson', '');
+  caption(p, ['Spectrum at the cursor', 'Spectrum at cursor', 'Frame spectrum', 'Frame'], 'crimson', '');
 }
 
 function drawControlLabels(s) {

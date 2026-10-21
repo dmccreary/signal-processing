@@ -14,7 +14,7 @@ let drawHeight = 555;
 let controlHeight = 125;
 let margin = 15;
 let defaultTextSize = 16;
-const WIDE_MIN = 760;                // below this width the controls use one column
+const WIDE_MIN = 600;                // below this width the plots and the controls use one column
 
 // Controls
 let scenarioSelect, runButton, resetButton;
@@ -22,13 +22,14 @@ let muSlider, lengthSlider, levelSlider, speedSlider;
 let leakCheckbox, nearEndCheckbox, freezeCheckbox, ddCheckbox;
 
 // State
-let running = true;
+let running = false;                  // MicroSims open paused; the learner presses Run
 let scenario = 'nc';
 let sim = null;
 let params = { scenario: 'nc', mu: 0.05, M: 16, level: 1, leak: false, nearEnd: false, freeze: false, dd: false };
 let speed = 8;
 let lastLevelEq = -1;
 let wide = true;
+let optsInline = true;               // option checkboxes share the first control row
 let layoutWidth = -1;
 let LY = null;                       // drawing layout, rebuilt when the width changes
 
@@ -330,7 +331,7 @@ function createControls() {
   scenarioSelect.selected('nc');
   scenarioSelect.style('font-size', '15px');
 
-  runButton = createButton('Pause');
+  runButton = createButton('Run');
   runButton.style('font-size', '15px');
   runButton.mousePressed(toggleRun);
 
@@ -347,7 +348,10 @@ function createControls() {
   nearEndCheckbox = createCheckbox('Near-end talker', false);
   freezeCheckbox = createCheckbox('Freeze during double-talk', false);
   ddCheckbox = createCheckbox('Decision-directed (no training)', false);
-  for (const c of [leakCheckbox, nearEndCheckbox, freezeCheckbox, ddCheckbox]) c.style('font-size', '15px');
+  for (const c of [leakCheckbox, nearEndCheckbox, freezeCheckbox, ddCheckbox]) {
+    c.style('font-size', '15px');
+    c.position(0, canvasHeight);     // absolute positioning, so offsetWidth is the label width
+  }
 }
 
 // Switch scenario: load its slider defaults, show its options and restart
@@ -429,13 +433,13 @@ function computeLayout() {
   const ly = { W };
   if (wide) {
     ly.titleY = 18; ly.formulaY = 42; ly.titleSize = 20;
-    ly.top = 62; ly.bottom = drawHeight - 64;
+    ly.top = 62; ly.bottom = drawHeight - 82;
     ly.leftX0 = 52; ly.leftX1 = Math.round(W * 0.58);
     ly.rightX0 = ly.leftX1 + 62; ly.rightX1 = W - 16;
     const span = ly.bottom - ly.top;
-    ly.tapsY0 = ly.top + 18; ly.tapsY1 = ly.top + Math.round(span * 0.36);
-    ly.convY0 = ly.tapsY1 + 46; ly.convY1 = ly.bottom - 18;
-    ly.readY = [drawHeight - 42, drawHeight - 18];
+    ly.tapsY0 = ly.top + 18; ly.tapsY1 = ly.top + Math.round(span * (scenario === 'eq' ? 0.5 : 0.36));
+    ly.convY0 = ly.tapsY1 + 46; ly.convY1 = ly.bottom;
+    ly.readY = [drawHeight - 47, drawHeight - 21];
   } else {
     ly.titleY = 14; ly.formulaY = 34; ly.titleSize = 17;
     ly.top = 48; ly.bottom = drawHeight - 200;
@@ -463,42 +467,61 @@ function computeLayout() {
   return ly;
 }
 
+// Control rows. Wide: [select, Pause, Reset, options] then two columns of sliders; the options
+// get their own row when they do not fit next to the buttons. Narrow: one control per row.
+function rowY(i) { return wide ? drawHeight + 21 + 38 * i : drawHeight + 18 + 34 * i; }
+function sliderRow(i) { return wide ? (optsInline ? 1 : 2) + i : 2 + i; }   // row of slider pair / slider i
+function labelWidth() { return canvasWidth >= 760 ? 182 : 152; }
+
 function layoutControls(force) {
-  if (typeof scenarioSelect === 'undefined') return;
+  if (typeof scenarioSelect === 'undefined') {
+    controlHeight = wide ? 125 : 212;
+    drawHeight = canvasHeight - controlHeight;
+    return;
+  }
   if (!force && canvasWidth === layoutWidth) return;
   layoutWidth = canvasWidth;
   const W = canvasWidth;
-  const rowY = wide ? (i => drawHeight + 21 + 38 * i) : (i => drawHeight + 18 + 34 * i);
+  const bw = wide ? 72 : 62;
+
+  // measure the option checkboxes of this scenario and decide whether they fit on the first row
+  for (const c of [leakCheckbox, nearEndCheckbox, freezeCheckbox, ddCheckbox]) c.hide();
+  const boxes = optionBoxes();
+  boxes.forEach(c => c.show());
+  const selW = scenarioSelect.elt.offsetWidth || 160;
+  const firstOpt = 10 + selW + 10 + bw + 8 + bw + 26;
+  const optW = boxes.reduce((a, c) => a + (c.elt.offsetWidth || 150) + 16, 0);
+  optsInline = wide && firstOpt + optW <= W;
+  controlHeight = wide ? (optsInline ? 125 : 160) : 212;
+  drawHeight = canvasHeight - controlHeight;
 
   scenarioSelect.position(10, rowY(0) - 12);
-  const selW = scenarioSelect.elt.offsetWidth || 160;
   runButton.position(10 + selW + 10, rowY(0) - 13);
-  runButton.style('width', (wide ? 72 : 62) + 'px');
-  resetButton.position(10 + selW + 10 + (wide ? 72 : 62) + 8, rowY(0) - 13);
-  resetButton.style('width', (wide ? 72 : 62) + 'px');
+  runButton.style('width', bw + 'px');
+  resetButton.position(10 + selW + 10 + bw + 8, rowY(0) - 13);
+  resetButton.style('width', bw + 'px');
 
-  for (const c of [leakCheckbox, nearEndCheckbox, freezeCheckbox, ddCheckbox]) c.hide();
-  let ox = wide ? 10 + selW + 10 + 72 + 8 + 72 + 26 : 10;
-  const oy = wide ? rowY(0) - 11 : rowY(1) - 11;
-  for (const c of optionBoxes()) {
-    c.show();
+  let ox = optsInline ? firstOpt : 10;
+  const oy = (optsInline ? rowY(0) : rowY(1)) - 11;
+  for (const c of boxes) {
     c.position(ox, oy);
     ox += (c.elt.offsetWidth || 150) + 16;
   }
 
   if (wide) {
     const colW = (W - 20) / 2;
-    const lab = 182;
+    const lab = labelWidth();
     const sw = Math.max(60, colW - lab - 16);
-    muSlider.position(10 + lab, rowY(1) - 10); muSlider.size(sw);
-    lengthSlider.position(10 + colW + lab, rowY(1) - 10); lengthSlider.size(sw);
-    levelSlider.position(10 + lab, rowY(2) - 10); levelSlider.size(sw);
-    speedSlider.position(10 + colW + lab, rowY(2) - 10); speedSlider.size(sw);
+    const r1 = rowY(sliderRow(0)), r2 = rowY(sliderRow(1));
+    muSlider.position(10 + lab, r1 - 10); muSlider.size(sw);
+    lengthSlider.position(10 + colW + lab, r1 - 10); lengthSlider.size(sw);
+    levelSlider.position(10 + lab, r2 - 10); levelSlider.size(sw);
+    speedSlider.position(10 + colW + lab, r2 - 10); speedSlider.size(sw);
   } else {
     const left = 162;
     const sw = Math.max(60, W - left - 12);
     [muSlider, lengthSlider, levelSlider, speedSlider].forEach((sl, i) => {
-      sl.position(left, rowY(2 + i) - 10);
+      sl.position(left, rowY(sliderRow(i)) - 10);
       sl.size(sw);
     });
   }
@@ -507,18 +530,25 @@ function layoutControls(force) {
 // ---------------------------------------------------------------- header and labels
 
 function drawHeader() {
-  noStroke();
-  fill('black');
-  textStyle(BOLD);
-  fitText(['Adaptive Noise and Echo Cancellation: ' + SCN[scenario].label, SCN[scenario].label],
-          wide ? canvasWidth / 2 : 10, LY.titleY, canvasWidth - 150, LY.titleSize, wide ? CENTER : LEFT);
-  textStyle(NORMAL);
-
   // run status and sample counter
+  noStroke();
   fill(running ? 'green' : COL_BAD);
   textSize(14);
   textAlign(RIGHT, CENTER);
-  text((running ? '● ' : '❚❚ ') + 'n = ' + sim.n, canvasWidth - 10, LY.titleY);
+  const counter = (running ? '● ' : '❚❚ ') + 'n = ' + sim.n + (!running && sim.n === 0 ? '  (press Run)' : '');
+  text(counter, canvasWidth - 10, LY.titleY);
+  const cw = advW(counter) + 24;
+
+  // title: centred when it clears the counter, otherwise left-aligned
+  fill('black');
+  textStyle(BOLD);
+  const full = 'Adaptive Noise and Echo Cancellation: ' + SCN[scenario].label;
+  if (wide && richWidth(full, LY.titleSize) <= canvasWidth - 2 * cw) {
+    richText(full, canvasWidth / 2, LY.titleY, LY.titleSize, CENTER);
+  } else {
+    fitText([full, SCN[scenario].label], 10, LY.titleY, canvasWidth - cw - 10, LY.titleSize, LEFT);
+  }
+  textStyle(NORMAL);
 
   fill(60);
   let cands;
@@ -548,17 +578,18 @@ function drawControlLabels() {
   const unit = scenario === 'eq' ? 'symbols' : 'samples';
   if (wide) {
     const colW = (canvasWidth - 20) / 2;
-    const r1 = drawHeight + 21 + 38, r2 = drawHeight + 21 + 76;
-    fitText(['Step size μ = ' + params.mu.toFixed(2)], 10, r1, 178, 16, LEFT);
-    fitText(['Filter length M = ' + params.M, 'Length M = ' + params.M], 10 + colW, r1, 178, 16, LEFT);
-    fitText([levelLabel(false), levelLabel(true)], 10, r2, 178, 16, LEFT);
-    fitText(['Speed = ' + speed + ' ' + unit + '/frame', 'Speed = ' + speed + '/frame'], 10 + colW, r2, 178, 16, LEFT);
+    const lw = labelWidth() - 6;
+    const r1 = rowY(sliderRow(0)), r2 = rowY(sliderRow(1));
+    fitText(['Step size μ = ' + params.mu.toFixed(2), 'μ = ' + params.mu.toFixed(2)], 10, r1, lw, 16, LEFT);
+    fitText(['Filter length M = ' + params.M, 'Length M = ' + params.M], 10 + colW, r1, lw, 16, LEFT);
+    fitText([levelLabel(false), levelLabel(true)], 10, r2, lw, 16, LEFT);
+    fitText(['Speed = ' + speed + ' ' + unit + '/frame', 'Speed = ' + speed + '/frame'], 10 + colW, r2, lw, 16, LEFT);
   } else {
-    const r = i => drawHeight + 18 + 34 * i;
-    fitText(['Step size μ = ' + params.mu.toFixed(2), 'μ = ' + params.mu.toFixed(2)], 10, r(2), 148, 15, LEFT);
-    fitText(['Length M = ' + params.M, 'M = ' + params.M], 10, r(3), 148, 15, LEFT);
-    fitText([levelLabel(false), levelLabel(true)], 10, r(4), 148, 15, LEFT);
-    fitText(['Speed = ' + speed + '/frame', 'Speed ' + speed], 10, r(5), 148, 15, LEFT);
+    const r = i => rowY(sliderRow(i));
+    fitText(['Step size μ = ' + params.mu.toFixed(2), 'μ = ' + params.mu.toFixed(2)], 10, r(0), 148, 15, LEFT);
+    fitText(['Length M = ' + params.M, 'M = ' + params.M], 10, r(1), 148, 15, LEFT);
+    fitText([levelLabel(false), levelLabel(true)], 10, r(2), 148, 15, LEFT);
+    fitText(['Speed = ' + speed + '/frame', 'Speed ' + speed], 10, r(3), 148, 15, LEFT);
   }
 }
 
@@ -576,11 +607,11 @@ function plotBox(b) {
   rect(b.x0, b.y0, b.x1 - b.x0, b.y1 - b.y0);
 }
 
-function stripTitle(b, label, col) {
+function stripTitle(b, label, col, reserve = 0) {
   noStroke();
   fill(col[0], col[1], col[2]);
   textStyle(BOLD);
-  fitText(label, b.x0, b.y0 - 9, b.x1 - b.x0, wide ? 15 : 13, LEFT);
+  fitText(label, b.x0, b.y0 - 9, b.x1 - b.x0 - reserve, wide ? 15 : 13, LEFT);
   textStyle(NORMAL);
 }
 
@@ -650,17 +681,19 @@ function stripAxes(b, yMax, showTicks, nWin) {
   // scrolling sample-index ticks under the strip
   const mp = stripMap(b, nWin);
   const step = nWin >= 1000 ? 300 : 100;
+  const axisTitle = 'n (' + SCN[scenario].unit + ')';
+  const limit = b.x1 - advW(axisTitle) - 10;
   textAlign(CENTER, TOP);
   for (let m = Math.ceil(mp.start / step) * step; m <= mp.start + nWin; m += step) {
     const x = mp.x(m);
-    if (x < b.x0 + 12 || x > b.x1 - 60) continue;
+    if (x < b.x0 + 12 || x + advW(String(m)) / 2 > limit) continue;
     stroke(150);
     line(x, b.y1, x, b.y1 + 4);
     noStroke();
     text(m, x, b.y1 + 5);
   }
   textAlign(RIGHT, TOP);
-  text('n (' + SCN[scenario].unit + ')', b.x1, b.y1 + 5);
+  text(axisTitle, b.x1, b.y1 + 5);
 }
 
 // ---------------------------------------------------------------- noise and echo cancellation panels
@@ -672,7 +705,7 @@ function drawCancellerPanels() {
   if (scenario === 'nc') {
     const Y = niceUp(1.2 + 2.5 * params.level);
     yTop = yMid = yBot = Y;
-    t1 = ['Primary d[n] = s[n] + noise through path P', 'Primary d[n]'];
+    t1 = ['Primary d[n] = s[n] + noise through path P', 'Primary d[n] = s[n] + P*x[n]', 'Primary d[n]'];
     t2 = params.leak ? ['Reference x[n] = noise + 0.3 s[n] (leak!)', 'Reference x[n] + leak']
                      : ['Reference x[n]: the noise source', 'Reference x[n]'];
     t3 = ['Output e[n] (green) and the clean s[n] (dashed)', 'Output e[n], clean s[n] dashed'];
@@ -683,7 +716,7 @@ function drawCancellerPanels() {
     t1 = ['Far-end x[n] played by the loudspeaker', 'Far-end x[n]'];
     t2 = ['Microphone d[n] = echo + near-end talker + noise', 'Microphone d[n]'];
     t3 = params.nearEnd ? ['Output e[n] sent to the far end (green); near-end speech dashed', 'Output e[n], near-end dashed']
-                        : ['Output e[n] sent to the far end (green): ideally zero', 'Output e[n]'];
+                        : ['Output e[n] sent to the far end (green): ideally zero', 'Output e[n]: ideally zero', 'Output e[n]'];
     k1 = 0; k2 = 1; c1 = COL_X; c2 = COL_D;
   }
   stripTitle(S[0], t1, c1);
@@ -733,7 +766,7 @@ function drawTapsPanel() {
   noStroke();
   fill(255, 255, 255, 220);
   textSize(13);
-  const l1 = 'true path', l2 = 'learned w';
+  const l1 = wide ? 'true path' : 'path', l2 = wide ? 'learned w' : 'w';
   const wl = 14 + advW(l1) + 18 + 14 + advW(l2) + 10;
   rect(b.x1 - wl - 4, b.y0 + 2, wl, 18);
   let x = b.x1 - wl;
@@ -791,12 +824,23 @@ function drawStemPanel(b, Y, refFn, wFn, n, highlight) {
   fill(80);
   textSize(wide ? 14 : 12);
   textAlign(RIGHT, CENTER);
-  text(fmtNum(Y), b.x0 - 4, b.y0 + 7);
   text('0', b.x0 - 4, yc);
-  text(fmtNum(-Y), b.x0 - 4, b.y1 - 7);
+  if (b.y1 - b.y0 >= 60) {
+    text(fmtNum(Y), b.x0 - 4, b.y0 + 7);
+    text(fmtNum(-Y), b.x0 - 4, b.y1 - 7);
+  } else {
+    textAlign(RIGHT, TOP);
+    text(fmtNum(Y), b.x0 - 4, b.y0 - 1);
+    textAlign(RIGHT, BOTTOM);
+    text(fmtNum(-Y), b.x0 - 4, b.y1 + 2);
+  }
   textAlign(CENTER, TOP);
   const stepK = n > 20 ? (dx * 8 > 60 ? 8 : 16) : 4;
-  for (let k = 0; k < n; k += stepK) text(k, b.x0 + (k + 0.5) * dx, b.y1 + 3);
+  const limit = b.x1 - advW('tap k') - 14;
+  for (let k = 0; k < n; k += stepK) {
+    const x = b.x0 + (k + 0.5) * dx;
+    if (x + advW(String(k)) / 2 < limit) text(k, x, b.y1 + 3);
+  }
   textAlign(RIGHT, TOP);
   text('tap k', b.x1, b.y1 + 3);
 }
@@ -819,11 +863,11 @@ function drawEqualizerPanels() {
   const S = LY.strips(2);
   const nWin = SCN.eq.window;
   const Y = 2.5;
-  const titles = [['Before: channel output r[n] (no equalizer)', 'Before: r[n]'],
-                  ['After: equalizer output y[n] = w^Tr', 'After: y[n]']];
+  const titles = [['Before: channel output r[n] (no equalizer)', 'Before: channel output r[n]', 'Before: r[n]'],
+                  ['After: equalizer output y[n] = w^Tr', 'After: equalizer output y[n]', 'After: y[n]']];
   for (let k = 0; k < 2; k++) {
     const b = S[k];
-    stripTitle(b, titles[k], k === 0 ? COL_X : COL_E);
+    stripTitle(b, titles[k], k === 0 ? COL_X : COL_E, 140);
     stripAxes(b, Y, k === 1, nWin);
     const yc = (b.y0 + b.y1) / 2, ys = (b.y1 - b.y0) / 2 / Y;
     startClip(b);
@@ -856,7 +900,7 @@ function drawEqualizerPanels() {
       fill(st.open > 0 ? [20, 120, 50] : COL_BAD);
       textSize(14);
       textAlign(RIGHT, BOTTOM);
-      text(st.open > 0 ? 'eye open: ' + st.open.toFixed(2) : 'eye closed: ' + st.open.toFixed(2), b.x1 - 4, b.y0 - 2);
+      text(st.open > 0 ? 'eye open: ' + fmt(st.open) : 'eye closed: ' + fmt(st.open), b.x1 - 4, b.y0 - 2);
     }
   }
   // symbol legend under the title line of the first strip (right side of the formula area)
@@ -875,8 +919,8 @@ function drawEqualizerPanels() {
 
   // equalizer taps and combined response
   const top = LY.tapsY0, bot = LY.tapsY1;
-  const midGap = wide ? 34 : 28;
-  const hb = (bot - top - midGap) / 2;
+  const midGap = 34;
+  const hb = wide ? (bot - top - midGap) / 2 : bot - top;
   const b1 = { x0: LY.rightX0, x1: LY.rightX1, y0: top, y1: top + hb };
   const b2 = { x0: LY.rightX0, x1: LY.rightX1, y0: top + hb + midGap, y1: bot };
   let wmax = 0;
@@ -888,6 +932,7 @@ function drawEqualizerPanels() {
   textStyle(NORMAL);
   drawStemPanel(b1, niceUp(Math.max(0.5, wmax * 1.05)), null, k => (k < sim.M ? sim.w[k] : null), MAX_M, -1);
 
+  if (!wide) return;                                     // narrow screens: taps only
   const L = EQ_CHANNEL.length;
   const nc = sim.M + L - 1;
   const comb = [];
@@ -949,16 +994,17 @@ function drawConvergence() {
     textAlign(RIGHT, CENTER);
     text(v, b.x0 - 4, Yp(v));
   }
+  noStroke();
+  fill(80);
+  const axisTitle = 'n (' + SCN[scenario].unit + ')';
+  const limit = b.x1 - advW(axisTitle) - 8;
   textAlign(CENTER, TOP);
-  for (let f = 0; f <= 1.0001; f += 0.25) {
+  for (let f = 0; f < 0.99; f += 0.25) {
     const m = Math.round(f * xmax);
-    noStroke();
-    fill(80);
-    if (f < 0.99 || !wide) { if (f < 0.99) text(fmtCount(m), X(m), b.y1 + 3); }
-    else text(fmtCount(m), X(m) - 6, b.y1 + 3);
+    if (X(m) + advW(fmtCount(m)) / 2 < limit) text(fmtCount(m), X(m), b.y1 + 3);
   }
   textAlign(RIGHT, TOP);
-  if (wide) text('n (' + SCN[scenario].unit + ')', b.x1, b.y1 + 18);
+  text(axisTitle, b.x1, b.y1 + 3);
 
   // Wiener optimum for the equalizer
   if (scenario === 'eq') {
@@ -971,8 +1017,9 @@ function drawConvergence() {
     noStroke();
     fill(COL_GOLD);
     textSize(13);
-    textAlign(RIGHT, BOTTOM);
-    text('Wiener minimum ' + fmt(jdb, 1) + ' dB', b.x1 - 4, Yp(jdb) - 2);
+    const below = Yp(jdb) < b.y1 - 20;
+    textAlign(RIGHT, below ? TOP : BOTTOM);
+    text('Wiener minimum ' + fmt(jdb, 1) + ' dB', b.x1 - 4, Yp(jdb) + (below ? 3 : -3));
   }
 
   // the curve (at most ~one vertex per pixel)
@@ -1020,7 +1067,7 @@ function drawReadouts() {
           [['SNR in ', 60], [fmt(snrIn, 1), COL_D, true], ['  NR ', 60], [fmt(nr, 1) + ' dB', COL_W, true],
            ['  out ', 60], [fmt(snrIn + nr, 1), COL_E, true]]];
     l2 = [[['Signal kept in e: ', 60], [(100 * gain).toFixed(0) + ' %', gain < 0.9 ? COL_BAD : COL_E, true],
-           ['    Misalignment ||P − w||²/||P||² = ', 60], [fmt(mis, 1) + ' dB', COL_W, true]],
+           ['    Misalignment ‖P − w‖²/‖P‖² = ', 60], [fmt(mis, 1) + ' dB', COL_W, true]],
           [['Signal kept ', 60], [(100 * gain).toFixed(0) + '%', gain < 0.9 ? COL_BAD : COL_E, true],
            ['  Misalign. ', 60], [fmt(mis, 1) + ' dB', COL_W, true]]];
   } else if (scenario === 'ec') {
@@ -1149,12 +1196,13 @@ function windowResized() {
 function updateCanvasSize() {
   const container = document.querySelector('main');
   if (container) canvasWidth = container.offsetWidth;
-  wide = canvasWidth >= WIDE_MIN;
-  controlHeight = wide ? 125 : 212;
-  drawHeight = canvasHeight - controlHeight;
-  if (!LY || LY.W !== canvasWidth || LY.wide !== wide) {
+  const w = canvasWidth >= WIDE_MIN;
+  if (w !== wide) layoutWidth = -1;
+  wide = w;
+  layoutControls(false);                 // also sets controlHeight and drawHeight
+  if (!LY || LY.W !== canvasWidth || LY.dh !== drawHeight || LY.scn !== scenario) {
     LY = computeLayout();
-    LY.wide = wide;
+    LY.dh = drawHeight;
+    LY.scn = scenario;
   }
-  layoutControls(false);
 }

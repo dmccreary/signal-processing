@@ -32,7 +32,7 @@ let fc = 0.1, nTaps = 31, iirOrder = 4, bits = 8, form = 'direct', quantOn = fal
 const NF = 501;
 const FGRID = Array.from({ length: NF }, (_, i) => 0.5 * i / (NF - 1));
 const IMP_LEN = 64;                  // impulse-response samples shown
-const DB_TOP = 10, DB_BOT = -100;    // magnitude axis range in dB
+const DB_TOP = 10, DB_BOT = -108;    // magnitude axis range in dB
 
 // Colors
 const COL_FIR = [25, 90, 200];       // FIR: blue
@@ -261,18 +261,21 @@ function polyEval(c, w) {
 // Frequency response and group delay (samples) of a cascade of sections at frequency f
 function responseAt(sections, f) {
   const w = 2 * Math.PI * f;
-  let hr = 1, hi = 0, gd = 0;
+  let hr = 1, hi = 0, gd = 0, ok = true;
   for (const s of sections) {
     const B = polyEval(s.b, w), A = polyEval(s.a, w);
     const aa = A[0] * A[0] + A[1] * A[1];
     const bb = B[0] * B[0] + B[1] * B[1];
+    let sb = 0;
+    for (const v of s.b) sb += Math.abs(v);
+    if (bb <= 1e-20 * sb * sb) ok = false;           // at (or extremely near) a zero on the unit circle
     const qr = (B[0] * A[0] + B[1] * A[1]) / aa, qi = (B[1] * A[0] - B[0] * A[1]) / aa;
     const nr = hr * qr - hi * qi;
     hi = hr * qi + hi * qr;
     hr = nr;
     gd += (B[2] * B[0] + B[3] * B[1]) / bb - (A[2] * A[0] + A[3] * A[1]) / aa;
   }
-  return { re: hr, im: hi, gd };
+  return { re: hr, im: hi, gd, ok };
 }
 
 function dBAt(sections, f) {
@@ -288,7 +291,7 @@ function analyse(sections) {
     const r = responseAt(sections, FGRID[i]);
     const mag = Math.hypot(r.re, r.im);
     db[i] = 20 * Math.log10(Math.max(mag, 1e-12));
-    if (mag > 1e-9 && isFinite(r.gd)) {
+    if (r.ok && mag > 1e-280 && isFinite(r.gd)) {
       const p = Math.atan2(r.im, r.re);
       if (!started) { acc = p; started = true; }
       else {
@@ -635,9 +638,9 @@ function drawMagnitudePanel(P) {
     noStroke();
     fill(COL_Q[0], COL_Q[1], COL_Q[2]);
     textStyle(BOLD);
-    fitText(['Quantized IIR is unstable: it has no frequency response',
-             'Quantized IIR unstable: no response', 'unstable: no response'],
-            A.r - 6, A.t + 12, A.r - A.l - 12, L.wide ? 14 : 12, RIGHT);
+    boxedText(['Quantized IIR is unstable: it has no frequency response',
+               'Quantized IIR unstable: no response', 'unstable: no response'],
+              A.r - 6, A.t + (L.wide ? 14 : 30), A.r - A.l - 12, L.wide ? 14 : 12, RIGHT, COL_Q);
     textStyle(NORMAL);
   }
 }
@@ -743,19 +746,25 @@ function drawImpulsePanel(P) {
     drawingContext.setLineDash([]);
   }
   stopClip();
+  if (D.q && D.q.imp.some(v => v < lo || v > hi)) {
+    noStroke();
+    fill(COL_Q[0], COL_Q[1], COL_Q[2]);
+    textStyle(BOLD);
+    boxedText(['quantized h[n] runs off the scale', 'quantized h[n] off scale', 'off scale'],
+              A.r - 4, A.b - 11, (A.r - A.l) * 0.6, L.wide ? 13 : 12, RIGHT, COL_Q);
+    textStyle(NORMAL);
+  }
 
   // annotation: where the FIR ends
-  noStroke();
-  fill(COL_FIR[0], COL_FIR[1], COL_FIR[2]);
-  textSize(L.wide ? 13 : 12);
+  const fsz = L.wide ? 13 : 12;
+  const ty = A.t + 4 + fsz * 0.7;
   if (nTaps - 1 < IMP_LEN) {
     const xe = nx(nTaps - 1) + 0.5 * dx;
     const s = L.wide ? 'FIR ends at n = ' + (nTaps - 1) : 'FIR ends';
-    if (xe + 4 + advW(s) < A.r - 4) { textAlign(LEFT, TOP); text(s, xe + 4, A.t + 4); }
-    else { textAlign(RIGHT, TOP); text(s, xe - 4, A.t + 4); }
+    if (xe + 8 + richWidth(s, fsz) < A.r - 4) boxedText([s], xe + 6, ty, 999, fsz, LEFT, COL_FIR);
+    else boxedText([s], xe - 6, ty, 999, fsz, RIGHT, COL_FIR);
   } else {
-    textAlign(RIGHT, TOP);
-    text(L.wide ? 'FIR continues to n = ' + (nTaps - 1) : 'FIR to n = ' + (nTaps - 1), A.r - 4, A.t + 4);
+    boxedText([L.wide ? 'FIR continues to n = ' + (nTaps - 1) : 'FIR to n = ' + (nTaps - 1)], A.r - 6, ty, 999, fsz, RIGHT, COL_FIR);
   }
 }
 
@@ -783,7 +792,7 @@ function drawPoleZeroPanel(P) {
 
   const shown = D.bw.poles.slice();
   if (D.q) shown.push(...D.q.poles, ...D.q.zeros);
-  const R = Math.max(1.25, Math.min(4, 1.1 * maxAbs(shown)));
+  const R = Math.max(1.35, Math.min(4, 1.1 * maxAbs(shown)));
   const s = side / 2 / R;
   const zx = re => cx + re * s, zy = im => cy - im * s;
 
@@ -835,14 +844,14 @@ function drawPoleZeroPanel(P) {
   textSize(L.wide ? 13 : 12);
   textAlign(LEFT, TOP);
   if (zx(1) + 14 < sx + side) text('1', zx(1) + 3, cy + 2);
-  textAlign(RIGHT, TOP);
-  text('Re', sx + side - 3, cy + 2);
+  textAlign(RIGHT, BOTTOM);
+  text('Re', sx + side - 3, cy - 2);
   textAlign(LEFT, TOP);
   text('Im', cx + 3, t + 2);
   fill(COL_IIR[0], COL_IIR[1], COL_IIR[2]);
-  textAlign(CENTER, BOTTOM);
-  text(iirOrder > 1 ? '(' + iirOrder + ')' : '', zx(-1), zy(0) - 7);
-  if (R > 1.26) {
+  textAlign(LEFT, TOP);
+  text(iirOrder > 1 ? '×' + iirOrder : '', zx(-1) + 7, zy(0) + 5);
+  if (R > 1.36) {
     fill(70);
     textAlign(LEFT, BOTTOM);
     text('axes ±' + R.toFixed(1), sx + 3, t + side - 2);
@@ -1001,8 +1010,8 @@ function probeImpulse(A) {
   stroke(110);
   strokeWeight(1);
   line(x, A.t, x, A.b);
-  const lines = ['n = ' + n, ['FIR ' + fmtNum(D.firImp[n], 4), COL_FIR], ['IIR ' + fmtNum(D.iirImp[n], 4), COL_IIR]];
-  if (D.q) lines.push(['quant. ' + fmtNum(D.q.imp[n], 4), COL_Q]);
+  const lines = ['n = ' + n, ['FIR ' + fmtSample(D.firImp[n]), COL_FIR], ['IIR ' + fmtSample(D.iirImp[n]), COL_IIR]];
+  if (D.q) lines.push(['quant. ' + fmtSample(D.q.imp[n]), COL_Q]);
   tooltip(A, lines);
 }
 
@@ -1161,6 +1170,19 @@ function fitText(cands, x, y, maxW, sz, align) {
   return richText(cands[cands.length - 1], x, y, sz, align);
 }
 
+// fitText on a white backing box (keeps warnings legible over the curves)
+function boxedText(cands, x, y, maxW, sz, align, col) {
+  let s = cands[cands.length - 1];
+  for (const c of cands) if (richWidth(c, sz) <= maxW) { s = c; break; }
+  const w = richWidth(s, sz);
+  const x0 = align === RIGHT ? x - w : (align === CENTER ? x - w / 2 : x);
+  noStroke();
+  fill(255, 255, 255, 225);
+  rect(x0 - 4, y - sz * 0.7, w + 8, sz * 1.4, 3);
+  fill(col[0], col[1], col[2]);
+  richText(s, x, y, sz, align);
+}
+
 // numbers with a true minus sign and no "-0"
 function fmtNum(v, d) {
   if (!isFinite(v)) return '—';
@@ -1171,6 +1193,16 @@ function fmtNum(v, d) {
   }
   const r = Number(v.toFixed(d));
   return (r < 0 ? '−' : '') + Math.abs(r).toFixed(d);
+}
+// impulse-response sample: 4 decimals, or scientific notation for tiny or huge values
+function fmtSample(v) {
+  if (!isFinite(v)) return '—';
+  const a = Math.abs(v);
+  if (v === 0) return '0';
+  if (a >= 1e-3 && a < 1e4) return fmtNum(v, 4);
+  const e = Math.floor(Math.log10(a));
+  const m = v / Math.pow(10, e);
+  return fmtNum(m, 1) + '×10^' + fmtInt(e);
 }
 function fmtInt(v) { return (v < 0 ? '−' : '') + Math.abs(v); }
 function fmtDb(v) {

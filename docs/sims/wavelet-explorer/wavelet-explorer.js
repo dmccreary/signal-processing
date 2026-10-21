@@ -1,5 +1,5 @@
 // Wavelet Explorer: CWT Scalogram and Haar DWT MicroSim
-// CANVAS_HEIGHT: 578
+// CANVAS_HEIGHT: 592
 // Multiresolution analysis of a 256-sample signal (fs = 256 Hz, so the signal lasts 1 s).
 //  - CWT mode: W(a,b) = (1/sqrt(a)) * sum_n x[n] psi((n - b)/a) at 32 log-spaced scales a
 //    (pseudo-frequencies 96 Hz down to 3 Hz), drawn as a color-mapped scalogram. The scale and
@@ -10,7 +10,7 @@
 
 // Canvas dimensions
 let canvasWidth = 800;               // overwritten from the container in updateCanvasSize()
-let drawHeight = 466;
+let drawHeight = 480;
 let controlHeight = 112;
 let canvasHeight = drawHeight + controlHeight;
 let margin = 20;
@@ -51,11 +51,11 @@ const WAVELETS = {
 };
 
 // Layout of the drawing region (y values; x values follow the width)
-const TITLE_Y = 16, INFO_Y = 40;
-const SIG_TOP = 54;
+const TITLE_Y = 16, INFO_Y = 38, LEGEND_Y = 58;
+const SIG_TOP = 68;
 // (bottom and read-out rows move up by 34 px on narrow screens, see computeLayout())
-const CWT = { sigBottom: 158, headY: 184, top: 196, bottom: 388, read1: 424, read2: 446 };
-const DWT = { sigBottom: 164, read1: 198, read2: 218, top: 232, bottom: 438 };
+const CWT = { sigBottom: 168, headY: 198, top: 210, bottom: 402, read1: 438, read2: 460 };
+const DWT = { sigBottom: 174, read1: 206, read2: 226, top: 240, bottom: 452 };
 let plotL = 50, plotR = 750;
 
 // Colors
@@ -142,7 +142,7 @@ function readControls() {
 // second row of controls (the wavelet list and the dB check box)
 function computeLayout() {
   narrow = canvasWidth < 600;
-  drawHeight = (narrow && mode === 'cwt') ? 432 : 466;
+  drawHeight = (narrow && mode === 'cwt') ? 446 : 480;
   controlHeight = canvasHeight - drawHeight;
   CWT.bottom = drawHeight - 78;
   CWT.read1 = drawHeight - 42;
@@ -153,6 +153,9 @@ function computeLayout() {
 function layoutControls() {
   if (typeof modeSelect === 'undefined') return;
   computeLayout();
+  const cwt = mode === 'cwt';
+  for (const el of [waveletSelect, dbCheckbox, scaleSlider, positionSlider]) cwt ? el.show() : el.hide();
+  for (const el of [levelSlider, thresholdSlider]) cwt ? el.hide() : el.show();
   const fs = narrow ? '14px' : '16px';
   for (const el of [modeSelect, signalSelect, waveletSelect, dbCheckbox]) el.style('font-size', fs);
   sliderLeftMargin = narrow ? 152 : 205;
@@ -173,9 +176,6 @@ function layoutControls() {
   positionSlider.position(sliderLeftMargin, sliderRowY(2) - 10);
   levelSlider.position(sliderLeftMargin, sliderRowY(1) - 10);
   thresholdSlider.position(sliderLeftMargin, sliderRowY(2) - 10);
-  const cwt = mode === 'cwt';
-  for (const el of [waveletSelect, dbCheckbox, scaleSlider, positionSlider]) cwt ? el.show() : el.hide();
-  for (const el of [levelSlider, thresholdSlider]) cwt ? el.hide() : el.show();
 }
 
 // vertical centre of slider row i (1 or 2); on narrow screens CWT mode has a second row of lists
@@ -438,7 +438,7 @@ function drawCWTView() {
   }
   endShape();
   stopClip();
-  drawLegend(plotL + 1, SIG_TOP + 1, [
+  drawLegend(plotL, LEGEND_Y, [
     { col: COL_SIG, label: 'x(t) ' + SIGNALS[sigKey].label },
     { col: COL_WAV, label: 'ψ((t − b)/a), peak scaled' , short: 'ψ((t − b)/a)' }
   ]);
@@ -583,7 +583,7 @@ function drawDWTView() {
   stopClip();
   const items = [{ col: COL_SIG, label: 'x input' }, { col: COL_REC, label: 'reconstruction', short: 'rec.' }];
   if (sig.noisy) items.push({ col: COL_CLEAN, label: 'clean sine', dash: true });
-  drawLegend(plotL + 1, SIG_TOP + 1, items);
+  drawLegend(plotL, LEGEND_Y, items);
 
   // read-outs
   noStroke();
@@ -736,26 +736,22 @@ function drawTrace(arr, bottom, col, weight) {
   endShape();
 }
 
+// legend in its own row above the plot (y = centre line), so it never hides a trace
 function drawLegend(x, y, items) {
   textSize(14);
-  const widthOf = list => list.reduce((w, it) => w + 26 + advW(it.label) + 12, 8);
-  if (widthOf(items) > plotR - plotL - 8) items = items.map(it => ({ ...it, label: it.short || it.label.split(' ')[0] }));
-  const w = widthOf(items);
-  noStroke();
-  fill(255, 255, 255, 225);
-  rect(x, y, w, 19);
-  let cx = x + 8;
-  const cy = y + 10;
+  const widthOf = list => list.reduce((w, it) => w + 26 + advW(it.label) + 14, 0);
+  if (widthOf(items) > canvasWidth - x - 10) items = items.map(it => ({ ...it, label: it.short || it.label.split(' ')[0] }));
+  let cx = x;
   for (const it of items) {
     stroke(it.col[0], it.col[1], it.col[2]);
     strokeWeight(2.5);
-    if (it.dash) { line(cx, cy, cx + 7, cy); line(cx + 12, cy, cx + 20, cy); }
-    else line(cx, cy, cx + 20, cy);
+    if (it.dash) { line(cx, y, cx + 7, y); line(cx + 12, y, cx + 20, y); }
+    else line(cx, y, cx + 20, y);
     noStroke();
     fill(it.col[0], it.col[1], it.col[2]);
     textAlign(LEFT, CENTER);
-    text(it.label, cx + 26, cy);
-    cx += 26 + advW(it.label) + 12;
+    text(it.label, cx + 26, y);
+    cx += 26 + advW(it.label) + 14;
   }
 }
 

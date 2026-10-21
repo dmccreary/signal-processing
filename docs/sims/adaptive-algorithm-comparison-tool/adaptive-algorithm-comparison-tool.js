@@ -385,7 +385,8 @@ function summarize(exp) {
 // ---------- p5 state ----------
 let exp = null;
 let currentKey = '';
-let running = true;
+let running = false;                 // MicroSims open paused; the learner presses Run
+let pauseNextRestart = false;        // Reset returns to the paused opening state
 let changeOn = false;
 let shownRunLabel = '';
 let plantSelect, inputSelect, deltaSelect, viewSelect;
@@ -445,7 +446,7 @@ function createControls() {
   muNSlider = createSlider(0.01, 1, DEFAULTS.muN, 0.01);
   lambdaSlider = createSlider(0.9, 1, DEFAULTS.lambda, 0.001);
 
-  runButton = createButton('Pause');
+  runButton = createButton('Run');
   runButton.mousePressed(toggleRun);
   resetButton = createButton('Reset');
   resetButton.mousePressed(resetAll);
@@ -523,8 +524,11 @@ function readControls() {
   const key = JSON.stringify(p);
   if (key !== currentKey) {
     currentKey = key;
+    const firstRun = (exp === null);
     exp = createExperiment(p);
-    running = true;
+    // the first load and Reset stay paused; a later parameter change restarts and runs
+    running = !(firstRun || pauseNextRestart);
+    pauseNextRestart = false;
   }
 }
 
@@ -547,6 +551,7 @@ function resetAll() {
   changeOn = false;
   changeButton.html(changeButtonText());
   currentKey = '';                                // forces a fresh run even if nothing changed
+  pauseNextRestart = true;
 }
 
 function toggleChange() {
@@ -1057,7 +1062,7 @@ function drawTable(box) {
   fill(p.mu > lmsBound(p.M) ? WARN_COLOR : 'black');
   text('LMS bound 2/(Mσx²) = ' + lmsBound(p.M).toFixed(3) + '   (σx² = 1)', x0, yf + 18);
   fill(90);
-  text(s ? 'Final MSE: mean of e² over n = 1000–1499, ' + exp.runs.length + (exp.runs.length === 1 ? ' run' : ' runs') : 'Running… read-outs appear at n = 1500', x0, yf + 36);
+  text(s ? 'Final MSE: mean of e² over n = 1000–1499, ' + exp.runs.length + (exp.runs.length === 1 ? ' run' : ' runs') : (running ? 'Running… read-outs appear at n = 1500' : 'Paused: press Run. Read-outs appear at n = 1500'), x0, yf + 36);
 }
 
 function fmtChi(c) { return c < 10 ? c.toFixed(2) : c < 100 ? c.toFixed(1) : c.toFixed(0); }

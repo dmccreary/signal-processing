@@ -403,4 +403,6 @@ Signal-to-noise ratio quantifies the fundamental limitation noise imposes on sys
 
 Power spectral density provides frequency-domain characterization of random processes, with the Wiener-Khinchin theorem establishing its fundamental relationship to autocorrelation. PSD estimation techniques enable practical analysis of measured signals, while parametric modeling approaches provide enhanced resolution when appropriate models match the underlying processes.
 
+[See Annotated References](./references.md)
+
 These stochastic signal analysis concepts underpin adaptive filtering, optimal estimation, and modern machine learning approaches examined in subsequent chapters, providing essential tools for designing robust signal processing systems that operate effectively despite uncertainty and noise.

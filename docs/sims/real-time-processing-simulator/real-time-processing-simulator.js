@@ -62,7 +62,7 @@ let fs = DEFAULTS.fs, B = 32, L = DEFAULTS.taps, procKey = DEFAULTS.proc, wordKe
 let bgPct = DEFAULTS.bg, speed = DEFAULTS.speed;
 let model = null;
 let paramKey = '';
-let isRunning = true;
+let isRunning = false;                // MicroSims open paused; the learner presses Run
 let pointerInside = false;           // animate only while the pointer is over the page
 let phase = 0;                       // position inside the current block period (0..1)
 let nextId = 1;
@@ -92,10 +92,10 @@ function setup() {
   tapsSlider = createSlider(8, 512, DEFAULTS.taps, 8);
   bgSlider = createSlider(0, 50, DEFAULTS.bg, 1);
 
-  pauseButton = createButton('Pause');
-  pauseButton.mousePressed(togglePause);
+  pauseButton = createButton('Run');
+  pauseButton.mouseClicked(togglePause);
   resetButton = createButton('Reset');
-  resetButton.mousePressed(resetAll);
+  resetButton.mouseClicked(resetAll);
   for (const b of [pauseButton, resetButton]) { b.style('font-size', '15px'); b.style('width', '68px'); }
 
   setDefaults();
@@ -261,7 +261,7 @@ function advanceBlock() {
 function restart() {
   rng = makeRng(SEED);
   nextId = 1;
-  phase = 0;
+  phase = 0.55;                      // open mid-period so the still picture shows every stage
   history = [];
   changeMarks = [];
   readParams();
@@ -296,8 +296,8 @@ function togglePause() {
 
 function resetAll() {
   setDefaults();
-  isRunning = true;
-  pauseButton.html('Pause');
+  isRunning = false;
+  pauseButton.html('Run');
   restart();
 }
 
@@ -648,13 +648,15 @@ function drawHistory() {
     noStroke();
     text(v + (v === 150 ? '' : ''), x0 - 5, vy(v));
   }
-  push();
-  translate(13, (y0 + y1) / 2);
+  if (!narrow) {
+    push();
+    translate(13, (y0 + y1) / 2);
   rotate(-HALF_PI);
   textAlign(CENTER, CENTER);
   fill(50);
-  text('load %', 0, 0);
-  pop();
+    text('load %', 0, 0);
+    pop();
+  }
 
   // bars, newest on the right
   const bw = (x1 - x0) / N_HIST;
@@ -707,12 +709,8 @@ function drawHistory() {
   drawingContext.setLineDash([]);
   noStroke();
   textSize(14);
-  textAlign(LEFT, BOTTOM);
-  fill(COL_MISS);
-  text('deadline', x0 + 4, vy(100) - 1);
-  fill(COL_GOLD);
-  textAlign(LEFT, TOP);
-  if (!narrow) text('80 % (20 % margin)', x0 + 4, vy(80) + 1);
+  labelBox('deadline 100 %', x0 + 4, vy(100) - 9, COL_MISS);
+  if (!narrow) labelBox('80 % = 20 % margin', x1 - 8 - advW('80 % = 20 % margin'), vy(80), COL_GOLD);
 
   // x axis note
   fill(70);
@@ -722,6 +720,17 @@ function drawHistory() {
   text('newest', x1, y1 + 11);
   textAlign(CENTER, CENTER);
   if (!narrow) text('blocks (dashed line = settings changed)', (x0 + x1) / 2, y1 + 11);
+}
+
+// small label on a white background so it stays readable over the bars
+function labelBox(s, x, y, col) {
+  const w = advW(s);
+  noStroke();
+  fill(255, 255, 255, 225);
+  rect(x - 3, y - 9, w + 6, 18, 3);
+  fill(col[0], col[1], col[2]);
+  textAlign(LEFT, CENTER);
+  text(s, x, y);
 }
 
 function drawMeter() {
@@ -878,12 +887,7 @@ function drawControlLabels() {
   } else {
     text('Block size B = ' + B + ' samples', 10, rowY(r));
     text('Filter taps L = ' + L, 10, rowY(r + 1));
-    text('Background load = ' + bgPct + ' %', 10, rowY(r + 2));
-    if (fpga) {
-      fill(110);
-      textSize(14);
-      text('(no effect on FPGA)', 10, rowY(r + 2) + 14);
-    }
+    text(fpga ? 'Background (FPGA: n/a)' : 'Background load = ' + bgPct + ' %', 10, rowY(r + 2));
   }
   // hint at the right of the last row (wide screens only)
   if (!narrow) {

@@ -265,4 +265,6 @@ Anti-aliasing filters prevent aliasing by band-limiting signals before sampling,
 
 Uniform quantization provides constant step sizes suitable for most applications, while non-uniform quantization optimizes error distribution for specific signal statistics such as speech. The signal-to-quantization-noise ratio increases approximately 6 dB per bit, guiding bit depth selection based on dynamic range requirements. Signal reconstruction from samples requires interpolation, ideally using sinc functions though practical systems employ simpler methods followed by analog smoothing filters.
 
+[See Annotated References](./references.md)
+
 Understanding sampling and quantization theory, practical limitations, and design trade-offs enables engineers to select appropriate ADC and DAC components, design effective anti-aliasing and reconstruction filters, and optimize overall system performance for diverse applications from audio recording to scientific instrumentation.

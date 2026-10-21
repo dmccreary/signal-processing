@@ -27,7 +27,7 @@ const F0 = CYCLES * 2 * F_BAND / N_BASE;   // fundamental frequency, 546.875 Hz
 // ---- controls ----
 let signalSelect, osrSelect, bitSlider, shapeSelect, filterCheckbox;
 
-let model = null;
+let currentSim = null;      // not named 'model': that is a p5.js global (3D)
 let modelKey = '';
 const peakGain = {};      // per-waveform gain that makes the peak exactly 1
 
@@ -63,7 +63,7 @@ function setup() {
 
   describe('Four plots: a full-scale waveform, its quantized version with the quantization levels drawn, ' +
     'the quantization error, and the spectrum of the error with the signal band shaded. ' +
-    'A banner gives the step size and the measured and predicted signal-to-quantization-noise ratio.', LABEL);
+    'A banner gives the step size and the measured and predicted signal-to-quantization-noise ratio.');
 }
 
 // ---------------------------------------------------------------------------
@@ -98,10 +98,10 @@ function fft(re, im, inverse) {
   }
   const tw = twiddles(n);
   for (let len = 2; len <= n; len <<= 1) {      // butterflies
-    const half = len >> 1, step = n / len;
+    const half = len >> 1, stride = n / len;
     for (let i = 0; i < n; i += len) {
       for (let k = 0; k < half; k++) {
-        const wr = tw.c[k * step], wi = inverse ? tw.s[k * step] : -tw.s[k * step];
+        const wr = tw.c[k * stride], wi = inverse ? tw.s[k * stride] : -tw.s[k * stride];
         const a = i + k, b = a + half;
         const tr = re[b] * wr - im[b] * wi, ti = re[b] * wi + im[b] * wr;
         re[b] = re[a] - tr; im[b] = im[a] - ti;
@@ -143,10 +143,10 @@ function wave(kind, cycles) {
 }
 
 // Mid-rise uniform quantizer with step delta: levels at (k + 1/2) delta.
-// With clip = true the output is limited to the 2^b levels inside the full-scale range.
-function quantize(v, delta, clip) {
+// With clipToRange = true the output is limited to the 2^b levels inside the full-scale range.
+function quantize(v, delta, clipToRange) {
   let q = (Math.floor(v / delta) + 0.5) * delta;
-  if (clip) {
+  if (clipToRange) {
     const top = V_RANGE / 2 - delta / 2;
     q = Math.max(-top, Math.min(top, q));
   }
@@ -234,12 +234,12 @@ function buildModel(kind, bits, osr, order) {
 function currentModel() {
   const kind = signalSelect.value(), bits = bitSlider.value();
   const osr = parseInt(osrSelect.value()), order = parseInt(shapeSelect.value());
-  const key = [kind, bits, osr, order].join('|');
-  if (key !== modelKey) {
-    model = buildModel(kind, bits, osr, order);
-    modelKey = key;
+  const cacheKey = [kind, bits, osr, order].join('|');
+  if (cacheKey !== modelKey) {
+    currentSim = buildModel(kind, bits, osr, order);
+    modelKey = cacheKey;
   }
-  return model;
+  return currentSim;
 }
 
 // ---------------------------------------------------------------------------
@@ -311,13 +311,13 @@ function drawBanner(m) {
   textStyle(NORMAL);
 }
 
-function caption(p, str, col, rightText) {
+function caption(p, label, col, rightText) {
   noStroke();
   textSize(canvasWidth < 600 ? 11 : 13);
   fill(col);
   textStyle(BOLD);
   textAlign(LEFT, BOTTOM);
-  text(str, p.x, p.y - 4);
+  text(label, p.x, p.y - 4);
   textStyle(NORMAL);
   if (rightText) {
     fill('black');
@@ -360,14 +360,14 @@ function timeFrame(p, yMax, ticks, showTimeTicks) {
 function shownSamples(m) { return Math.round(T_SHOW * m.fs); }
 
 // Zero-order-hold (staircase) drawing of a sampled sequence.
-function drawStairs(p, s, m, data, scale, col, weight) {
+function drawStairs(p, s, m, data, gain, col, weight) {
   stroke(col);
   strokeWeight(weight);
   noFill();
   beginShape();
   const count = shownSamples(m);
   for (let i = 0; i < count; i++) {
-    const v = constrain(s.Y(data[i] * scale), p.y, p.y + p.h);
+    const v = constrain(s.Y(data[i] * gain), p.y, p.y + p.h);
     vertex(s.X(i / m.fs), v);
     vertex(s.X((i + 1) / m.fs), v);
   }
@@ -376,14 +376,14 @@ function drawStairs(p, s, m, data, scale, col, weight) {
 }
 
 // Straight-line drawing through the sample values (used for smooth, band-limited sequences).
-function drawSamplesLine(p, s, m, data, scale, col, weight) {
+function drawSamplesLine(p, s, m, data, gain, col, weight) {
   stroke(col);
   strokeWeight(weight);
   noFill();
   beginShape();
   const count = shownSamples(m);
   for (let i = 0; i <= count; i++) {
-    vertex(s.X(i / m.fs), constrain(s.Y(data[i] * scale), p.y, p.y + p.h));
+    vertex(s.X(i / m.fs), constrain(s.Y(data[i] * gain), p.y, p.y + p.h));
   }
   endShape();
   strokeWeight(1);
@@ -432,12 +432,12 @@ function drawQuantized(p, m, showFiltered) {
   if (showFiltered) drawSamplesLine(p, s, m, m.filtered, 1, 'green', 2);
 
   const narrow = canvasWidth < 600;
-  let str = (narrow ? 'Quantized xq[n]: ' : 'Quantized signal xq[n]: ') + fmtCount(levels) + ' levels';
+  let label = (narrow ? 'Quantized xq[n]: ' : 'Quantized signal xq[n]: ') + fmtCount(levels) + ' levels';
   if (m.order > 0 && m.levelsUsed > levels) {
-    str += narrow ? ' +' + (m.levelsUsed - levels) + ' headroom' : ' + headroom (' + fmtCount(m.levelsUsed) + ' used)';
+    label += narrow ? ' +' + (m.levelsUsed - levels) + ' headroom' : ' + headroom (' + fmtCount(m.levelsUsed) + ' used)';
   }
-  if (showFiltered && !narrow) str += ',  green: after low-pass filter';
-  caption(p, str, 'chocolate', 'fs = ' + (m.fs / 1000) + ' kHz');
+  if (showFiltered && !narrow) label += ',  green: after low-pass filter';
+  caption(p, label, 'chocolate', 'fs = ' + (m.fs / 1000) + ' kHz');
 }
 
 function drawError(p, m, showFiltered) {
@@ -452,9 +452,9 @@ function drawError(p, m, showFiltered) {
     drawSamplesLine(p, s, m, d, 1 / m.delta, 'green', 2);
   }
   const narrow = canvasWidth < 600;
-  let str = 'Quantization error e[n] = xq[n] − x[n]';
-  if (showFiltered && !narrow) str += ',  green: error left after the filter';
-  caption(p, str, 'firebrick', 't (ms)');
+  let label = 'Quantization error e[n] = xq[n] − x[n]';
+  if (showFiltered && !narrow) label += ',  green: error left after the filter';
+  caption(p, label, 'firebrick', 't (ms)');
 }
 
 function drawSpectrum(p, m) {

@@ -356,3 +356,5 @@ The distinction between FIR and IIR implementations reveals fundamental tradeoff
 Filter order, coefficient specification, and stability analysis provide the mathematical framework for characterizing and verifying filter behavior. Order determines achievable performance given frequency specifications, while coefficients completely specify the realized frequency response. For IIR filters, stability verification through pole location analysis is essential to ensure reliable operation, with all poles required to lie strictly inside the unit circle for BIBO stability.
 
 The practical specifications and design tradeoffs discussed here prepare you for advanced filter design techniques covered in the next chapter, where classical approximation methods like Butterworth, Chebyshev, and elliptic filters provide systematic approaches to meeting specific performance requirements while optimizing various design criteria.
+
+[See Annotated References](./references.md)

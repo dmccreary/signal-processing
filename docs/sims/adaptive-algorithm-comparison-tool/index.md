@@ -41,7 +41,8 @@ The read-out table gives the final MSE (mean over $n$ = 1000-1499) and the measu
 approximations $\mu M\sigma_x^2/2$, $\tilde{\mu}/(2-\tilde{\mu})$ and $(1-\lambda)M/(1+\lambda)$. It also gives the iteration at
 which each curve first comes within 3 dB of its final value.
 
-**Change the plant at n = 500** flips the sign of every plant tap halfway through, to test tracking. Every setting reuses
+The MicroSim opens **paused**: press **Run** to start the experiment; **Pause** freezes it and **Reset** returns every
+control to its default and pauses. **Change the plant at n = 500** flips the sign of every plant tap halfway through, to test tracking. Every setting reuses
 the same random data, so any difference comes from the control you changed. A red warning appears when
 $\mu > 2/(M\sigma_x^2)$. With $\lambda = 1$, RLS gives the same estimate as a Kalman filter whose state is the constant
 weight vector, so it stands in for the Kalman filter here.
@@ -78,7 +79,7 @@ $M = 8$, $\mu = 0.010$, $\tilde{\mu} = 0.50$, $\lambda = 0.990$ and $\delta = 0.
 
 **Activity 1: The baseline race (10 min).**
 
-1. Watch the default run. RLS comes within 3 dB of its final MSE at $n = 20$ (about $2M$), NLMS at $n = 50$ and LMS at $n = 305$. The final MSEs are $-29.8$, $-28.5$ and $-29.8$ dB, against $J_{min} = -30.0$ dB.
+1. Press **Run** and watch the default run. RLS comes within 3 dB of its final MSE at $n = 20$ (about $2M$), NLMS at $n = 50$ and LMS at $n = 305$. The final MSEs are $-29.8$, $-28.5$ and $-29.8$ dB, against $J_{min} = -30.0$ dB.
 2. Read the misadjustment column: LMS 4.1% (approximation 4.0%), RLS 4.0% (4.0%), NLMS 41% (33%). NLMS converges fast but pays for it with a higher floor.
 3. Set $\tilde{\mu} = 0.08$. NLMS now reads 5.4% / 4.2% and converges at $n = 350$, about as slowly as LMS. For white input NLMS behaves like LMS with $\mu = \tilde{\mu}/(M\sigma_x^2) = 0.01$.
 4. Evaluate the NLMS approximation. $\tilde{\mu}/(2-\tilde{\mu})$ assumes a long filter. For Gaussian white input, multiplying by $M/(M-2)$ gives 44% at $\tilde{\mu} = 0.5$ and 5.6% at $\tilde{\mu} = 0.08$, much closer to the measured 41% and 5.4%.

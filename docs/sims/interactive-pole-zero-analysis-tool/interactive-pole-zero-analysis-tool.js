@@ -75,7 +75,7 @@ function setup() {
 
   describe('A z-plane with the unit circle, poles drawn as crosses and zeros as circles that can be dragged. ' +
     'Four plots show the magnitude response, phase response, impulse response and step response of the system, ' +
-    'and a banner says whether the system is stable.', LABEL);
+    'and a banner says whether the system is stable.');
 }
 
 // ---------------------------------------------------------------------------
@@ -298,7 +298,7 @@ function drawBanner(sys) {
   strokeWeight(1);
   noStroke();
   fill(col);
-  textSize(narrow ? 12 : 14);
+  textSize(narrow ? 13 : 14);
   textStyle(BOLD);
   textAlign(CENTER, CENTER);
   text(msg, canvasWidth / 2, 46);
@@ -307,7 +307,7 @@ function drawBanner(sys) {
 
 function caption(p, str, col, rightText) {
   noStroke();
-  textSize(canvasWidth < 600 ? 11 : 13);
+  textSize(canvasWidth < 600 ? 12 : 14);
   fill(col);
   textStyle(BOLD);
   textAlign(LEFT, BOTTOM);
@@ -315,7 +315,7 @@ function caption(p, str, col, rightText) {
   textStyle(NORMAL);
   if (rightText) {
     fill('black');
-    textSize(canvasWidth < 600 ? 10 : 12);
+    textSize(canvasWidth < 600 ? 11 : 13);
     textAlign(RIGHT, BOTTOM);
     text(rightText, p.x + p.w, p.y - 4);
   }
@@ -345,7 +345,7 @@ function drawPlane(p, sys) {
   line(cx, p.y, cx, p.y + p.h);
   noStroke();
   fill('dimgray');
-  textSize(11);
+  textSize(12);
   textAlign(RIGHT, BOTTOM);
   text('Re', p.x + p.w - 3, cy - 2);
   textAlign(LEFT, TOP);
@@ -365,7 +365,7 @@ function drawPlane(p, sys) {
   fill('darkorange');
   circle(ex, ey, 9);
   fill('chocolate');
-  textSize(11);
+  textSize(12);
   textAlign(LEFT, BOTTOM);
   text('e^jω', Math.min(ex + 6, p.x + p.w - 26), ey - 4);
 
@@ -379,9 +379,16 @@ function drawPlane(p, sys) {
     strokeWeight(1);
     noStroke();
     fill('dimgray');
-    textAlign(LEFT, TOP);
-    textSize(11);
-    text('×' + Math.abs(extra) + (extra > 0 ? ' zero' : ' pole') + (Math.abs(extra) > 1 ? 's' : ''), cx + 8, cy + 14);
+    textSize(12);
+    const extraLabel = '×' + Math.abs(extra) + (extra > 0 ? ' zero' : ' pole') + (Math.abs(extra) > 1 ? 's' : '');
+    if (canvasWidth < 600) {
+      // the plane is small here: keep the note in the corner, away from the roots
+      textAlign(LEFT, BOTTOM);
+      text(extraLabel + ' at 0', p.x + 4, p.y + p.h - 3);
+    } else {
+      textAlign(LEFT, TOP);
+      text(extraLabel, cx + 8, cy + 14);
+    }
   }
 
   // the roots themselves
@@ -435,7 +442,7 @@ function drawPlaneReadout(p, sys) {
   const lh = narrow ? 15 : 17;
   lines.forEach((ln, i) => {
     fill(ln[1]);
-    textSize(narrow ? 11 : 13);
+    textSize(narrow ? 12 : 14);
     textStyle(ln[2] ? BOLD : NORMAL);
     text(ln[0], x, top + i * lh);
   });
@@ -449,7 +456,7 @@ function frequencyFrame(p, yMin, yMax, ticks, showOmegaTicks) {
   stroke('silver');
   strokeWeight(1);
   rect(p.x, p.y, p.w, p.h);
-  textSize(canvasWidth < 600 ? 10 : 12);
+  textSize(canvasWidth < 600 ? 10 : 13);
   for (const tk of ticks) {
     stroke('gainsboro');
     line(p.x, Y(tk[0]), p.x + p.w, Y(tk[0]));
@@ -543,7 +550,7 @@ function drawSequence(p, data, title, col, showTicks) {
   stroke('silver');
   strokeWeight(1);
   rect(p.x, p.y, p.w, p.h);
-  textSize(canvasWidth < 600 ? 10 : 12);
+  textSize(canvasWidth < 600 ? 10 : 13);
   for (const v of [-yMax, 0, yMax]) {
     stroke(v === 0 ? 'gray' : 'gainsboro');
     line(p.x, Y(v), p.x + p.w, Y(v));

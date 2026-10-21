@@ -283,3 +283,5 @@ This chapter presented advanced transform techniques that extend basic Fourier a
 The discrete cosine transform offers computational efficiency and excellent energy compaction for real-valued data, making it the foundation of modern compression standards. Wavelet transforms provide multiresolution capabilities that simultaneously capture time and frequency information at multiple scales, enabling analysis of transient features and localized phenomena. The short-time Fourier transform bridges time and frequency domains through windowed analysis, revealing how spectral content evolves in non-stationary signals despite inherent resolution tradeoffs.
 
 Mastery of these transform techniques equips you with a versatile analytical toolkit applicable across signal processing domains. The methods complement each other, with transform selection guided by signal characteristics, analysis objectives, and computational resources. Subsequent chapters will apply these powerful tools to filter design, adaptive processing, and advanced time-frequency analysis challenges.
+
+[See Annotated References](./references.md)

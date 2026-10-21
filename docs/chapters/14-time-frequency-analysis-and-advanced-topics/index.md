@@ -312,3 +312,5 @@ Ambiguity functions, dual to the Wigner-Ville distribution, characterize matched
 Compressed sensing revolutionizes signal acquisition by exploiting sparsity to enable reconstruction from far fewer samples than Nyquist theory requires. This paradigm shift enables novel applications across medical imaging, communications, and sensing systems, with ongoing research developing improved reconstruction algorithms and discovering new application domains.
 
 The final chapter examines practical signal processing applications and integration with modern artificial intelligence techniques, demonstrating how the theoretical foundations developed throughout this textbook enable real-world systems solving complex problems across diverse domains.
+
+[See Annotated References](./references.md)

@@ -8,12 +8,13 @@
 
 // ---- canvas layout (standard MicroSim regions) ----
 let canvasWidth = 670;
-let drawHeight = 515;
-let controlHeight = 115;
+let drawHeight = 522;
+let controlHeight = 108;
 let canvasHeight = drawHeight + controlHeight;
 let margin = 15;
 let sliderLeftMargin = 290;
 let defaultTextSize = 16;
+const NARROW_BELOW = 660;   // the three selects of the wide layout need about 660 px
 
 // ---- model ----
 const FS = 1024;            // Hz, sampling rate
@@ -28,7 +29,7 @@ const METRIC_N = 512, METRIC_PAD = 64;   // window length and zero padding used 
 // ---- controls ----
 let signalSelect, windowSelect, sizeSelect, freqSlider, centreButton, halfButton, betaSlider;
 
-let model = null, modelKey = '';
+let simModel = null, modelKey = '';
 let metricsCache = {};
 let plot = null;
 
@@ -64,6 +65,14 @@ function setup() {
   halfButton = createButton('Half-way');
   halfButton.mousePressed(() => snapFrequency(0.5));
 
+  signalSelect.attribute('aria-label', 'Signal');
+  windowSelect.attribute('aria-label', 'Window function');
+  sizeSelect.attribute('aria-label', 'FFT size N');
+  freqSlider.attribute('aria-label', 'Tone frequency in hertz');
+  betaSlider.attribute('aria-label', 'Kaiser beta');
+  centreButton.attribute('aria-label', 'Move the tone to the nearest bin centre');
+  halfButton.attribute('aria-label', 'Move the tone half-way between two bins');
+
   const mainElement = document.querySelector('main');
   [signalSelect, windowSelect, sizeSelect, freqSlider, centreButton, halfButton, betaSlider]
     .forEach(c => c.parent(mainElement));
@@ -71,7 +80,7 @@ function setup() {
 
   describe('Four plots: a sinusoid of N samples, the window function, the windowed signal and its magnitude spectrum in decibels. ' +
     'Dots mark the DFT bins on the continuous spectrum, with the main-lobe width and peak side-lobe level of the window marked. ' +
-    'A banner says whether the tone lies on a bin centre.', LABEL);
+    'A banner says whether the tone lies on a bin centre.');
 }
 
 // ---------------------------------------------------------------------------
@@ -232,10 +241,10 @@ function currentModel() {
   const f = freqSlider.value(), beta = betaSlider.value();
   const key = [kind, winKind, n, f, winKind === 'kaiser' ? beta : 0].join('|');
   if (key !== modelKey) {
-    model = buildModel(kind, winKind, n, f, beta);
+    simModel = buildModel(kind, winKind, n, f, beta);
     modelKey = key;
   }
-  return model;
+  return simModel;
 }
 
 function onBin(m) { return Math.abs(m.bins - Math.round(m.bins)) < 1e-6; }
@@ -256,6 +265,10 @@ function snapFrequency(offset) {
 
 function draw() {
   updateCanvasSize();
+  if (canvasWidth !== width) {          // container width changed without a window resize event
+    resizeCanvas(canvasWidth, canvasHeight);
+    positionControls();
+  }
 
   fill('aliceblue');
   stroke('silver');
@@ -273,16 +286,19 @@ function draw() {
   const p1 = { x: left, y: 80, w: pw, h: 40 };
   const p2 = { x: left, y: 142, w: pw, h: 40 };
   const p3 = { x: left, y: 204, w: pw, h: 40 };
-  const p4 = { x: left, y: 326, w: pw, h: 150 };
-  const narrow = canvasWidth < 600;
+  const p4 = { x: left, y: 330, w: pw, h: 150 };
 
   drawBanner(m);
   const yMax = m.signalPeak > 1.3 ? 2.5 : 1.25;
   drawTimePanel(p1, m, m.x, yMax, 'blue', false,
-    narrow ? 'Signal x[n]: ' + m.bins.toFixed(2) + ' cycles' : 'Time signal x[n]: ' + m.bins.toFixed(2) + ' cycles of the ' + m.f.toFixed(1) + ' Hz tone in N = ' + m.n + ' samples',
+    ['Time signal x[n]: ' + m.bins.toFixed(2) + ' cycles of the ' + m.f.toFixed(1) + ' Hz tone in N = ' + m.n + ' samples',
+     'Time signal x[n]: ' + m.bins.toFixed(2) + ' cycles of the ' + m.f.toFixed(1) + ' Hz tone',
+     'Signal x[n]: ' + m.bins.toFixed(2) + ' cycles'],
     'fs = ' + FS + ' Hz');
-  drawTimePanel(p2, m, m.w, 1.25, 'darkorange', false, 'Window function w[n]: ' + windowName(m), '');
-  drawTimePanel(p3, m, m.xw, yMax, 'purple', true, narrow ? 'Windowed signal x[n]·w[n]' : 'Windowed signal x[n]·w[n], the sequence that is transformed', 't (ms)');
+  drawTimePanel(p2, m, m.w, 1.25, 'darkorange', false,
+    ['Window function w[n]: ' + windowName(m), 'Window w[n]: ' + windowName(m)], '');
+  drawTimePanel(p3, m, m.xw, yMax, 'purple', true,
+    ['Windowed signal x[n]·w[n], the sequence that is transformed', 'Windowed signal x[n]·w[n]'], 't (ms)');
   drawMetrics(m, left, pw);
   drawSpectrum(p4, m);
 
@@ -295,21 +311,31 @@ function draw() {
   drawControlLabels(m);
 }
 
+function tickSize() { return isNarrow() ? 12 : 13; }
+
+function isNarrow() { return canvasWidth < NARROW_BELOW; }
+
 function windowName(m) {
   const names = { rect: 'rectangular', hamming: 'Hamming', hann: 'Hanning (Hann)', blackman: 'Blackman', kaiser: 'Kaiser, β = ' + m.beta.toFixed(1) };
   return names[m.winKind];
 }
 
 function drawBanner(m) {
-  const narrow = canvasWidth < 600;
   const centred = onBin(m);
   const fTxt = 'f = ' + m.f.toFixed(1) + ' Hz = ' + m.bins.toFixed(2) + ' × Δf';
-  let msg;
-  if (centred) {
-    msg = fTxt + (narrow ? ': on bin ' + Math.round(m.bins) : '  (Δf = fs/N = ' + m.df + ' Hz):  exactly on bin ' + Math.round(m.bins) + ', a whole number of cycles');
-  } else {
-    msg = fTxt + (narrow ? ': between bins, leakage' : '  (Δf = fs/N = ' + m.df + ' Hz):  between bins ' + Math.floor(m.bins) + ' and ' + Math.ceil(m.bins) + ', so the tone leaks into other bins');
-  }
+  const longMsg = centred
+    ? fTxt + '  (Δf = fs/N = ' + m.df + ' Hz):  exactly on bin ' + Math.round(m.bins) + ', a whole number of cycles'
+    : fTxt + '  (Δf = fs/N = ' + m.df + ' Hz):  between bins ' + Math.floor(m.bins) + ' and ' + Math.ceil(m.bins) + ', so the tone leaks into other bins';
+  const midMsg = centred
+    ? fTxt + ':  exactly on bin ' + Math.round(m.bins) + ', a whole number of cycles'
+    : fTxt + ':  between bins ' + Math.floor(m.bins) + ' and ' + Math.ceil(m.bins) + ', so the tone leaks';
+  const shortMsg = centred ? fTxt + ': on bin ' + Math.round(m.bins) : fTxt + ': between bins, leakage';
+  // use the most explicit wording that fits inside the banner; shrink the type only for the shortest
+  let size = 14;
+  let msg = shortMsg;
+  const fitting = [longMsg, midMsg, shortMsg].find(t => textWidthAt(t, size, true) <= canvasWidth - 36);
+  if (fitting) msg = fitting;
+  else while (size > 11 && textWidthAt(msg, size, true) > canvasWidth - 36) size--;
   stroke(centred ? 'darkgreen' : 'firebrick');
   strokeWeight(1.5);
   fill(centred ? 'honeydew' : 'mistyrose');
@@ -317,24 +343,45 @@ function drawBanner(m) {
   strokeWeight(1);
   noStroke();
   fill(centred ? 'darkgreen' : 'firebrick');
-  textSize(narrow ? 12 : 14);
+  textSize(size);
   textStyle(BOLD);
   textAlign(CENTER, CENTER);
   text(msg, canvasWidth / 2, 46);
   textStyle(NORMAL);
 }
 
-function caption(p, str, col, rightText) {
+// Width of a string at a given size.  p5 2.x textWidth() ignores spaces, so use fontWidth().
+function textWidthAt(str, size, bold) {
+  textSize(size);
+  textStyle(bold ? BOLD : NORMAL);
+  const w = typeof fontWidth === 'function' ? fontWidth(String(str)) : textWidth(String(str));
+  textStyle(NORMAL);
+  return w;
+}
+
+// Draw a panel caption.  `titles` is a list of wordings from the longest to the shortest; the first one that
+// fits beside the right-hand text is used, and the type shrinks a little only if even the shortest does not fit.
+function caption(p, titles, col, rightText) {
+  const list = Array.isArray(titles) ? titles : [titles];
+  let titleSize = isNarrow() ? 12 : 14, rightSize = isNarrow() ? 12 : 13;
+  let title = list[list.length - 1];
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const room = p.w - (rightText ? textWidthAt(rightText, rightSize, false) + 14 : 0);
+    const fit = list.find(t => textWidthAt(t, titleSize, true) <= room);
+    if (fit) { title = fit; break; }
+    titleSize = Math.max(10, titleSize - 1);
+    rightSize = Math.max(10, rightSize - 1);
+  }
   noStroke();
-  textSize(canvasWidth < 600 ? 11 : 13);
   fill(col);
+  textSize(titleSize);
   textStyle(BOLD);
   textAlign(LEFT, BOTTOM);
-  text(str, p.x, p.y - 4);
+  text(title, p.x, p.y - 4);
   textStyle(NORMAL);
   if (rightText) {
     fill('black');
-    textSize(12);
+    textSize(rightSize);
     textAlign(RIGHT, BOTTOM);
     text(rightText, p.x + p.w, p.y - 4);
   }
@@ -348,7 +395,7 @@ function drawTimePanel(p, m, data, yMax, col, showTimeTicks, title, rightText) {
   stroke('silver');
   strokeWeight(1);
   rect(p.x, p.y, p.w, p.h);
-  textSize(12);
+  textSize(tickSize());
   for (const v of [-tick, 0, tick]) {
     stroke(v === 0 ? 'gray' : 'gainsboro');
     line(p.x, Y(v), p.x + p.w, Y(v));
@@ -383,7 +430,7 @@ function drawTimePanel(p, m, data, yMax, col, showTimeTicks, title, rightText) {
 
 // Measured properties of the window, as a small table.
 function drawMetrics(m, left, pw) {
-  const narrow = canvasWidth < 600;
+  const narrow = isNarrow();
   const q = m.metrics;
   let cells = [
     ['Main lobe (null to null)', q.mainLobeBins.toFixed(2) + ' bins = ' + parseFloat((q.mainLobeBins * m.df).toFixed(2)) + ' Hz'],
@@ -410,10 +457,14 @@ function drawMetrics(m, left, pw) {
     const cw = pw * widths[i] / total;
     textAlign(CENTER, CENTER);
     fill('dimgray');
-    textSize(narrow ? 10 : 11);
+    let labelSize = narrow ? 11 : 12;
+    while (labelSize > 9 && textWidthAt(cells[i][0], labelSize, false) > cw - 6) labelSize--;
+    textSize(labelSize);
     text(cells[i][0], x + cw / 2, 277);
     fill('black');
-    textSize(narrow ? 12 : 14);
+    let valueSize = narrow ? 12 : 14;
+    while (valueSize > 10 && textWidthAt(cells[i][1], valueSize, true) > cw - 6) valueSize--;
+    textSize(valueSize);
     textStyle(BOLD);
     text(cells[i][1], x + cw / 2, 293);
     textStyle(NORMAL);
@@ -425,13 +476,13 @@ function drawSpectrum(p, m) {
   const X = f => p.x + f / F_SHOW * p.w;
   const Y = db => p.y + (DB_TOP - constrain(db, DB_BOTTOM, DB_TOP)) / (DB_TOP - DB_BOTTOM) * p.h;
   const q = m.metrics;
-  const narrow = canvasWidth < 600;
+  const narrow = isNarrow();
 
   fill('white');
   stroke('silver');
   strokeWeight(1);
   rect(p.x, p.y, p.w, p.h);
-  textSize(12);
+  textSize(tickSize());
   for (let db = 0; db >= DB_BOTTOM; db -= 20) {
     stroke(db === 0 ? 'silver' : 'gainsboro');
     line(p.x, Y(db), p.x + p.w, Y(db));
@@ -450,9 +501,9 @@ function drawSpectrum(p, m) {
   }
   noStroke();
   fill('black');
-  textSize(13);
+  textSize(isNarrow() ? 13 : 14);
   textAlign(CENTER, TOP);
-  text('Frequency (Hz)', p.x + p.w / 2, p.y + p.h + 19);
+  text('Frequency (Hz)', p.x + p.w / 2, p.y + p.h + 21);
 
   // main lobe of the window around the first tone, null to null
   const lobeHz = q.mainLobeBins * m.df;
@@ -495,14 +546,14 @@ function drawSpectrum(p, m) {
   }
 
   // labels of the two indicators
-  textSize(12);
+  textSize(tickSize());
   noStroke();
   fill('chocolate');
   textAlign(LEFT, BOTTOM);
   const sideLabel = (narrow ? 'side lobe ' : 'peak side lobe of the window: ') + q.sideLobeDb.toFixed(1).replace('-', '−') + ' dB';
   text(sideLabel, p.x + 4, Y(q.sideLobeDb) - 2);
   textAlign(LEFT, TOP);
-  if (!narrow) text('shaded: main lobe', Math.min(X(m.f + lobeHz / 2) + 4, p.x + p.w - 110), p.y + 12);
+  if (!narrow) text('shaded: main lobe', Math.min(X(m.f + lobeHz / 2) + 4, p.x + p.w - 120), p.y + 12);
 
   // cursor readout, or the level of the highest bin
   plot = { p: p };
@@ -521,11 +572,12 @@ function drawSpectrum(p, m) {
   } else {
     rightText = 'highest bin: k = ' + m.kPeak + ' (' + parseFloat((m.kPeak * m.df).toFixed(1)) + ' Hz), ' + m.peakDb.toFixed(2).replace('-', '−') + ' dB';
   }
-  caption(p, narrow ? 'Spectrum (dB)' : 'Magnitude spectrum (dB): DFT bins (dots) on the DTFT (curve)', 'crimson', rightText);
+  caption(p, ['Magnitude spectrum (dB): DFT bins (dots) on the DTFT (curve)', 'Magnitude spectrum (dB): bins (dots) on the DTFT',
+    'Spectrum (dB): bins and DTFT', 'Spectrum (dB)'], 'crimson', rightText);
 }
 
 function drawControlLabels(m) {
-  const narrow = canvasWidth < 600;
+  const narrow = isNarrow();
   noStroke();
   fill('black');
   textAlign(LEFT, CENTER);
@@ -545,7 +597,7 @@ function drawControlLabels(m) {
 // ---------------------------------------------------------------------------
 
 function positionControls() {
-  const narrow = canvasWidth < 600;
+  const narrow = isNarrow();
   if (narrow) {
     const w1 = Math.floor((canvasWidth - 16 - 70 - 12) * 0.56), w2 = canvasWidth - 16 - 70 - 12 - w1;
     signalSelect.position(8, drawHeight + 7);

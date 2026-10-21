@@ -6,7 +6,7 @@ og:image: /sims/dft-explorer/dft-explorer.png
 twitter:image: /sims/dft-explorer/dft-explorer.png
 social:
    cards: false
-quality_score: 90
+quality_score: 100
 ---
 
 # DFT Explorer: Probing a Signal with Rotating Phasors
@@ -96,7 +96,7 @@ back to zero as the chain closes.
 **Activity 3: Phase, negative frequencies and special bins (6 min).** Set $A_3 = 1.00$ (component 3 is
 $\sin(2\pi\cdot 3n/16)$) and $k = 3$. The arrow points straight down: $X[3] = 0.00 - j8.00$, phase
 $-90.0^\circ$. Move to $k = 13$: $X[13] = 0.00 + j8.00$, phase $90.0^\circ$, and the circle reports
-$-292.5^\circ$ per sample $= +67.5^\circ$, a counter-clockwise turn: bins above $N/2$ are negative frequencies.
+"$-292.5^\circ = +67.5^\circ$ per sample", a counter-clockwise turn: bins above $N/2$ are negative frequencies.
 Set $A_3$ back to 0 and $A_2$ to 0, choose "cos, m = 8" for component 1 and set $k = 8$. Now $x[n] = (-1)^n$
 and $X[8] = 16.00$, not 8: bins $m$ and $N - m$ are the same bin. Choosing "cos, m = 0" with $k = 0$ also gives
 $X[0] = 16.00$.

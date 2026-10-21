@@ -5,6 +5,7 @@
 //     R_rs[m] = sum over k of r[k] s[k - m],
 // produces a peak at each delay.  The same numbers come out of the matched
 // filter h[n] = s[L-1-n], the time-reversed template, L-1 samples later.
+// Runs on p5.js 2.3.2 (no p5.sound: the signals are computed, not played).
 
 // ---- canvas layout (standard MicroSim regions) ----
 let canvasWidth = 670;
@@ -216,6 +217,10 @@ function buildModel(kind, snrDb, count, threshold, seedValue) {
 
 function draw() {
   updateCanvasSize();
+  if (canvasWidth !== width) {          // the container changed width without a window resize event
+    resizeCanvas(canvasWidth, canvasHeight);
+    positionControls();
+  }
 
   fill('aliceblue');
   stroke('silver');
@@ -240,8 +245,8 @@ function draw() {
   const pCorr = { x: left, y: 296, w: full, h: 120 };
 
   drawReceived(pReceived, showTruth);
-  drawStemPlot(pTemplate, model.s, 'blue', 'Template s[n]');
-  drawStemPlot(pFilter, model.h, 'red', canvasWidth < 600 ? 'h[n] = s[L−1−n]' : 'Matched filter h[n] = s[L − 1 − n]');
+  drawStemPlot(pTemplate, model.s, 'blue', ['Template s[n]']);
+  drawStemPlot(pFilter, model.h, 'red', ['Matched filter h[n] = s[L − 1 − n]', 'h[n] = s[L−1−n]']);
   drawCorrelation(pCorr, showTruth);
 
   // title
@@ -263,17 +268,39 @@ function symmetricLimit(data, minimum) {
   return Math.ceil(m / 5) * 5;
 }
 
-function caption(p, str, col, rightText) {
+// Font sizes: larger when the canvas is wide, smaller (never below 11 px) on a phone.
+function isNarrow() { return canvasWidth < 600; }
+function tickSize() { return isNarrow() ? 11 : 13; }
+function captionSize() { return isNarrow() ? 12 : 14; }
+
+// Caption above a plot.  `names` lists alternatives from longest to shortest; the longest one
+// that fits next to the optional legend entry and the axis name is used.
+function caption(p, names, col, rightText, legendText, legendColor) {
   noStroke();
-  textSize(canvasWidth < 600 ? 11 : 13);
-  fill(col);
+  textStyle(NORMAL);
+  textSize(tickSize());
+  const rightW = rightText ? fontWidth(rightText) : 0;
+  textSize(captionSize());
+  const legendW = legendText ? fontWidth(legendText) + 16 : 0;
+  const room = p.w - rightW - legendW - 12;
   textStyle(BOLD);
+  let name = names[names.length - 1];
+  for (const candidate of names) {
+    if (fontWidth(candidate) <= room) { name = candidate; break; }
+  }
+  fill(col);
   textAlign(LEFT, BOTTOM);
-  text(str, p.x, p.y - 4);
+  text(name, p.x, p.y - 4);
+  if (legendText) {
+    const nameW = fontWidth(name);
+    textStyle(NORMAL);
+    fill(legendColor);
+    text(legendText, p.x + nameW + 16, p.y - 4);
+  }
   textStyle(NORMAL);
   if (rightText) {
     fill('black');
-    textSize(12);
+    textSize(tickSize());
     textAlign(RIGHT, BOTTOM);
     text(rightText, p.x + p.w, p.y - 4);
   }
@@ -284,7 +311,7 @@ function frame(p, xMax, xTick, yTicks, Y) {
   stroke('silver');
   strokeWeight(1);
   rect(p.x, p.y, p.w, p.h);
-  textSize(12);
+  textSize(tickSize());
   for (const v of yTicks) {
     stroke(v === 0 ? 'gray' : 'gainsboro');
     line(p.x, Y(v), p.x + p.w, Y(v));
@@ -323,24 +350,24 @@ function drawReceived(p, showTruth) {
   beginShape();
   for (let n = 0; n < N; n++) vertex(p.x + n / N * p.w, Y(model.r[n]));
   endShape();
-  caption(p, 'Received signal r[n] = templates + noise', 'steelblue', 'sample n');
+  caption(p, ['Received signal r[n] = templates + noise', 'Received signal r[n]'], 'steelblue', 'sample n');
   if (showTruth) {
     noStroke();
     fill('darkgreen');
-    textSize(12);
+    textSize(tickSize());
     textAlign(LEFT, TOP);
     for (const d of model.delays) text('n=' + d, p.x + d / N * p.w + 2, p.y + 2);
   }
 }
 
-function drawStemPlot(p, data, col, name) {
+function drawStemPlot(p, data, col, name) {   // name: caption alternatives
   const L = data.length;
   const Y = v => p.y + p.h / 2 - (v / 1.25) * (p.h / 2);
   fill('white');
   stroke('silver');
   strokeWeight(1);
   rect(p.x, p.y, p.w, p.h);
-  textSize(12);
+  textSize(tickSize());
   for (const v of [-1, 0, 1]) {
     stroke(v === 0 ? 'gray' : 'gainsboro');
     line(p.x, Y(v), p.x + p.w, Y(v));
@@ -367,17 +394,32 @@ function drawStemPlot(p, data, col, name) {
 
 function drawCorrelation(p, showTruth) {
   const c = model.c;
+  const showAvg = averageCheckbox.checked();
+  const headRoom = 50;                       // px above the largest value, for the peak labels
   let lo = -0.5, hi = 1.5;
   for (const v of c) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
-  if (averageCheckbox.checked()) for (const v of model.avg) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
+  if (showAvg) for (const v of model.avg) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
+  const dataMax = hi;
   lo = Math.floor(lo * 2) / 2;
-  hi = lo + (hi - lo) * p.h / (p.h - 44);    // leave 44 px of head room for the peak labels
+  hi = lo + (hi - lo) * p.h / (p.h - headRoom);
   const Y = v => p.y + p.h - (v - lo) / (hi - lo) * p.h;
   const X = m => p.x + m / N * p.w;
   const ticks = [0, 1];
   if (lo <= -1) ticks.unshift(-1);
-  if (hi >= 3.2) ticks.push(2);
+  if (dataMax >= 2.2) ticks.push(2);
   frame(p, N, 100, ticks, Y);
+
+  // lags beyond N - L have no full template inside the record, so no correlation is computed there
+  noStroke();
+  fill(120, 120, 120, 30);
+  const noOverlapW = p.x + p.w - X(c.length);
+  rect(X(c.length), p.y + 1, noOverlapW, p.h - 2);
+  if (noOverlapW >= 44) {
+    fill(90);
+    textSize(11);
+    textAlign(CENTER, TOP);
+    text('no full\noverlap', X(c.length) + noOverlapW / 2, p.y + 4);
+  }
 
   if (showTruth) {
     stroke('mediumseagreen');
@@ -392,7 +434,7 @@ function drawCorrelation(p, showTruth) {
   beginShape();
   for (let m = 0; m < c.length; m++) vertex(X(m), Y(c[m]));
   endShape();
-  if (averageCheckbox.checked()) {
+  if (showAvg) {
     // dashed and drawn on top, so it still shows when it coincides with the matched filter
     stroke('darkorange');
     drawingContext.setLineDash([5, 4]);
@@ -411,41 +453,60 @@ function drawCorrelation(p, showTruth) {
   drawingContext.setLineDash([]);
   noStroke();
   fill('firebrick');
-  textSize(12);
+  textSize(tickSize());
   textAlign(RIGHT, BOTTOM);
   text('threshold', p.x + p.w - 3, Y(th) - 1);
 
-  // detected peaks with their lag and measured SNR
-  for (const d of model.detections) {
+  drawPeakLabels(p, X, Y, showTruth);
+
+  caption(p, ['Normalized cross-correlation of r[n] with s[n] = matched filter output',
+              'Cross-correlation of r[n] with s[n] (matched filter output)',
+              'Correlation of r[n] with s[n]'],
+          'purple', 'lag m',
+          showAvg ? (isNarrow() ? 'moving avg (dashed)' : 'moving average (dashed)') : null, 'chocolate');
+}
+
+// Detected peaks: a marker plus the lag and the measured SNR.  Two-line labels normally; when
+// neighbouring labels would collide (narrow canvas, many signals) the labels become one line
+// and alternate between two heights.
+function drawPeakLabels(p, X, Y, showTruth) {
+  const dets = model.detections;
+  if (dets.length === 0) return;
+  const fs = isNarrow() ? 11 : 12;
+  textSize(fs);
+  textStyle(NORMAL);
+  let twoLineW = 0;
+  for (const d of dets) {
+    twoLineW = Math.max(twoLineW, fontWidth('m=' + d.lag), fontWidth(d.snrDb.toFixed(1) + ' dB'));
+  }
+  twoLineW += 8;
+  let crowded = false;
+  for (let i = 1; i < dets.length; i++) {
+    if (X(dets[i].lag) - X(dets[i - 1].lag) < twoLineW + 2) crowded = true;
+  }
+  const boxH = crowded ? fs + 5 : 2 * fs + 3;
+  dets.forEach((d, i) => {
     const px = X(d.lag), py = Y(d.value);
     const col = !showTruth ? 'purple' : (d.hit ? 'darkgreen' : 'firebrick');
-    fill(col);
     noStroke();
+    fill(col);
     triangle(px - 5, py - 12, px + 5, py - 12, px, py - 3);
-    textSize(12);
-    textAlign(CENTER, BOTTOM);
-    const lx = constrain(px, p.x + 29, p.x + p.w - 29);
-    fill(255, 255, 255, 215);
-    rect(lx - 28, py - 40, 56, 27, 3);
+    const line1 = crowded ? d.lag + ': ' + d.snrDb.toFixed(1) + ' dB' : 'm=' + d.lag;
+    const boxW = crowded ? fontWidth(line1) + 6 : twoLineW;
+    const lx = constrain(px, p.x + boxW / 2 + 1, p.x + p.w - boxW / 2 - 1);
+    const lift = crowded && i % 2 === 1 ? boxH + 1 : 0;
+    const boxBottom = py - 13 - lift;
+    fill(255, 255, 255, 235);
+    rect(lx - boxW / 2, boxBottom - boxH, boxW, boxH, 3);
     fill(col);
-    text('m=' + d.lag, lx, py - 26);
-    text(d.snrDb.toFixed(1) + ' dB', lx, py - 13);
-  }
-
-  const name = canvasWidth < 600 ? 'Correlation of r[n] with s[n]'
-    : 'Normalized cross-correlation of r[n] with s[n] = matched filter output';
-  caption(p, name, 'purple', 'lag m');
-  if (averageCheckbox.checked()) {
-    // legend entry for the comparison filter, placed after the caption
-    textSize(canvasWidth < 600 ? 11 : 13);
-    textStyle(BOLD);
-    const w = textWidth(name);
-    textStyle(NORMAL);
-    noStroke();
-    fill('chocolate');
-    textAlign(LEFT, BOTTOM);
-    text(canvasWidth < 600 ? '  moving avg (dashed)' : '   moving average (dashed)', p.x + w, p.y - 4);
-  }
+    textAlign(CENTER, BOTTOM);
+    if (crowded) {
+      text(line1, lx, boxBottom - 2);
+    } else {
+      text(line1, lx, boxBottom - fs - 2);
+      text(d.snrDb.toFixed(1) + ' dB', lx, boxBottom - 2);
+    }
+  });
 }
 
 function drawSummary(showTruth) {
@@ -454,9 +515,10 @@ function drawSummary(showTruth) {
   stroke('silver');
   strokeWeight(1);
   rect(px, py, pw, ph, 10);
-  const narrow = canvasWidth < 600;
+  const narrow = isNarrow();
   noStroke();
   textAlign(LEFT, TOP);
+  textStyle(NORMAL);
   textSize(narrow ? 11 : 14);
   fill('black');
   const snr = snrSlider.value();
@@ -495,8 +557,13 @@ function drawControlLabels() {
 // ---------------------------------------------------------------------------
 
 function positionControls() {
-  const narrow = canvasWidth < 600;
+  const narrow = isNarrow();
   const half = canvasWidth / 2;
+  // shorter option names on a phone so the drop-down is not cut off
+  const names = narrow ? ['Rectangular', 'Sine burst', 'Chirp', 'Barker-13']
+                       : ['Rectangular pulse', 'Sine burst', 'Chirp (rising frequency)', 'Barker-13 code'];
+  const options = templateSelect.elt.options;
+  for (let i = 0; i < options.length && i < names.length; i++) options[i].text = names[i];
   templateSelect.position(narrow ? 80 : 90, drawHeight + 6);
   templateSelect.style('max-width', Math.max(80, half - (narrow ? 85 : 100)) + 'px');
   noiseButton.position(half + 10, drawHeight + 5);
@@ -508,10 +575,16 @@ function positionControls() {
   countSlider.size(Math.max(40, half - labelW2 - 12));
   thresholdSlider.position(labelW, drawHeight + 77);
   thresholdSlider.size(Math.max(40, half - labelW - 12));
-  averageCheckbox.position(half + 8, drawHeight + 78);
-  truthCheckbox.position(half + (narrow ? 118 : 168), drawHeight + 78);
-  averageCheckbox.style('font-size', narrow ? '11px' : '15px');
-  truthCheckbox.style('font-size', narrow ? '11px' : '15px');
+  if (narrow) {
+    // stacked, so neither label wraps
+    averageCheckbox.position(half + 8, drawHeight + 66);
+    truthCheckbox.position(half + 8, drawHeight + 87);
+  } else {
+    averageCheckbox.position(half + 8, drawHeight + 78);
+    truthCheckbox.position(half + 168, drawHeight + 78);
+  }
+  averageCheckbox.style('font-size', narrow ? '12px' : '15px');
+  truthCheckbox.style('font-size', narrow ? '12px' : '15px');
 }
 
 function windowResized() {

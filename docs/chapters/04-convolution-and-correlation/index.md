@@ -272,4 +272,6 @@ Correlation measures similarity between signals, providing tools for pattern det
 
 Advanced filtering techniques including matched filters and Wiener filters apply convolution and correlation principles to optimize specific performance criteria. The matched filter maximizes signal-to-noise ratio for detecting known signals in noise, while the Wiener filter minimizes mean square error for signal estimation. These optimal filters demonstrate how mathematical operations on signals achieve practical engineering objectives ranging from radar detection to image enhancement.
 
+[See Annotated References](./references.md)
+
 Understanding convolution and correlation, their properties, efficient computation methods, and applications provides the foundation for subsequent topics in spectral analysis, digital filtering, and adaptive signal processing.

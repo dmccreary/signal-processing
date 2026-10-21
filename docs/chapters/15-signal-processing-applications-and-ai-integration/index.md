@@ -433,3 +433,5 @@ Audio, image, and video processing represent major application domains with matu
 Machine learning, particularly deep learning, has transformed signal processing by enabling data-driven approaches that learn directly from examples. Convolutional neural networks excel at extracting hierarchical features from signals, while recurrent networks and transformers model temporal dependencies. End-to-end learning optimizes entire processing pipelines, achieving performance exceeding hand-designed systems.
 
 The future of signal processing lies in hybrid approaches combining classical analytical rigor with machine learning flexibility. As you advance beyond this textbook, remember that the mathematical foundations—Fourier analysis, filtering theory, sampling, and stochastic processes—remain essential even as AI techniques augment traditional methods. The most effective engineers master both paradigms, applying deep understanding of signal fundamentals to guide data-driven system design that pushes the boundaries of what's possible in sensing, communication, and information extraction from signals.
+
+[See Annotated References](./references.md)

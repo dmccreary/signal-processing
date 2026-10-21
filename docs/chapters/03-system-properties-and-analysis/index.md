@@ -310,3 +310,5 @@ This chapter has explored the fundamental properties that characterize systems a
 The distinction between memory and memoryless systems determines whether past input values affect current outputs, with memory systems enabling filtering and temporal pattern recognition. Invertible systems allow input recovery from outputs, essential for communication and control applications. System responses including impulse response, step response, frequency response, and transfer function provide complementary views of system behavior, each highlighting different aspects crucial for design and analysis.
 
 System interconnections through series, parallel, and feedback configurations enable construction of complex systems from simpler building blocks, with composition rules that preserve linearity and time-invariance. Understanding these fundamental properties and analysis techniques prepares students for advanced topics in filtering, control, and signal processing where these concepts apply to diverse practical applications from communication systems to biomedical instrumentation.
+
+[See Annotated References](./references.md)

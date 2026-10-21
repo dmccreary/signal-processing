@@ -36,6 +36,12 @@ const TYPE_LABELS = {
   exponential: 'Exponential',
   step: 'Step function'
 };
+const TYPE_SHORT = {
+  sinusoid: 'Sine',
+  square: 'Square',
+  exponential: 'Exp',
+  step: 'Step'
+};
 
 function setup() {
   updateCanvasSize();
@@ -76,7 +82,7 @@ function setup() {
 
   describe('Plot of a sinusoid, square wave, decaying exponential or step function shown as a ' +
     'continuous-time curve and as discrete-time samples, with sliders for amplitude, frequency, ' +
-    'phase, time shift and time scale, and a table of energy, average power and RMS amplitude.', LABEL);
+    'phase, time shift and time scale, and a table of energy, average power and RMS amplitude.');
 }
 
 // ---------------------------------------------------------------------------
@@ -229,16 +235,32 @@ function draw() {
 
   // warning when the samples can no longer follow the waveform
   if (view !== 'ct' && usesPhase && p.f * Math.abs(p.a) > 0.5 / TS + 1e-9) {
-    noStroke();
-    fill('firebrick');
-    textAlign(CENTER, TOP);
-    textSize(13);
-    text('Fewer than 2 samples per cycle: the samples no longer follow x(t) (aliasing, Chapter 5)',
-      plot.x + plot.w / 2, plot.y + 4);
+    drawAliasWarning(plot);
   }
 
   drawInfoPanel(p, view);
   drawControlLabels(p, usesFreq, usesPhase);
+}
+
+function drawAliasWarning(plot) {
+  const messages = [
+    'Fewer than 2 samples per cycle: the samples no longer follow x(t) (aliasing, Chapter 5)',
+    'Fewer than 2 samples per cycle: aliasing (Chapter 5)',
+    'Aliasing: fewer than 2 samples per cycle'
+  ];
+  noStroke();
+  textSize(canvasWidth < 560 ? 13 : 14);
+  textAlign(CENTER, TOP);
+  let msg = messages[messages.length - 1];
+  for (const m of messages) {
+    if (fontWidth(m) <= plot.w - 14) { msg = m; break; }
+  }
+  const cx = plot.x + plot.w / 2;
+  const w = fontWidth(msg) + 12;
+  fill(255, 255, 255, 225);
+  rect(cx - w / 2, plot.y + 3, w, 21, 4);
+  fill('firebrick');
+  text(msg, cx, plot.y + 6);
 }
 
 function plotX(plot, t) { return plot.x + (t - T_MIN) / (T_MAX - T_MIN) * plot.w; }
@@ -252,7 +274,7 @@ function drawPlotFrame(plot, view) {
   rect(plot.x, plot.y, plot.w, plot.h);
 
   // horizontal grid and amplitude tick labels
-  textSize(12);
+  textSize(canvasWidth < 560 ? 13 : 14);
   for (let v = -4; v <= 4; v += 2) {
     const y = plotY(plot, v);
     stroke(v === 0 ? 'gray' : 'gainsboro');
@@ -260,7 +282,7 @@ function drawPlotFrame(plot, view) {
     noStroke();
     fill('black');
     textAlign(RIGHT, CENTER);
-    text(v, plot.x - 6, y);
+    text(String(v), plot.x - 6, y);
   }
   // vertical grid and time (or sample index) tick labels
   for (let t = T_MIN; t <= T_MAX + 1e-9; t += 0.5) {
@@ -270,7 +292,7 @@ function drawPlotFrame(plot, view) {
     noStroke();
     fill('black');
     textAlign(CENTER, TOP);
-    const label = (view === 'dt') ? Math.round(t / TS) : t.toFixed(1);
+    const label = (view === 'dt') ? String(Math.round(t / TS)) : t.toFixed(1);
     text(label, x, plot.y + plot.h + 5);
   }
   // axis labels
@@ -351,16 +373,25 @@ function drawInfoPanel(p, view) {
   noStroke();
   fill('black');
   textAlign(LEFT, CENTER);
-  textSize(narrow ? 12 : 14);
+  textSize(narrow ? 13 : 14);
   const op = 'plotted: x(a(t − t₀)),  a = ' + p.a.toFixed(2) + ',  t₀ = ' + p.t0.toFixed(1) + ' s';
-  text(formulaText(p) + '      ' + op, px + 10, py + 15);
+  if (narrow) {
+    // two short lines so nothing is clipped at phone widths
+    text(formulaText(p), px + 10, py + 13);
+    text(op, px + 10, py + 31);
+  } else {
+    text(formulaText(p) + '      ' + op, px + 10, py + 15);
+  }
 
   // measurement table
-  const cols = [0.02, 0.33, 0.50, 0.65, 0.78].map(f => px + f * pw);
-  const headY = py + 40;
+  const colFractions = narrow ? [0.02, 0.17, 0.38, 0.58, 0.72] : [0.02, 0.33, 0.50, 0.65, 0.78];
+  const cols = colFractions.map(f => px + f * pw);
+  const headY = py + (narrow ? 51 : 40);
+  const firstRowDy = narrow ? 21 : 24;
+  const rowStep = narrow ? 20 : 21;
   textStyle(BOLD);
-  textSize(narrow ? 12 : 14);
-  text('Signal view', cols[0], headY);
+  textSize(narrow ? 13 : 14);
+  text(narrow ? 'View' : 'Signal view', cols[0], headY);
   text('Energy E', cols[1], headY);
   text('Power P', cols[2], headY);
   text('RMS', cols[3], headY);
@@ -373,7 +404,7 @@ function drawInfoPanel(p, view) {
   if (view !== 'dt') rows.push([narrow ? 'x(t)' : 'Continuous-time x(t)', continuousMeasures(p)]);
   if (view !== 'ct') rows.push([narrow ? 'x[n]' : 'Discrete-time x[n]', discreteMeasures(p)]);
   for (let r = 0; r < rows.length; r++) {
-    const y = headY + 24 + r * 21;
+    const y = headY + firstRowDy + r * rowStep;
     const m = rows[r][1];
     noStroke();
     fill('black');
@@ -385,21 +416,31 @@ function drawInfoPanel(p, view) {
     text(classify(m), cols[4], y);
   }
 
-  // legend of the traces on the plot
+  // legend of the traces on the plot; shorten the labels until the row fits the panel
   const legendY = py + ph - 16;
-  let lx = px + 10;
-  textSize(narrow ? 11 : 13);
-  const entries = [['Current: ' + TYPE_LABELS[p.type], TRACE_COLORS[0]]];
-  for (let i = 0; i < pinned.length; i++) {
-    entries.push(['Pinned ' + (i + 1) + ': ' + TYPE_LABELS[pinned[i].type], TRACE_COLORS[i + 1]]);
+  textSize(narrow ? 13 : 14);
+  const tiers = [
+    (i, ty) => (i === 0 ? 'Current: ' : 'Pinned ' + i + ': ') + TYPE_LABELS[ty],
+    (i, ty) => (i === 0 ? 'Current: ' : 'Pin ' + i + ': ') + TYPE_LABELS[ty],
+    (i, ty) => (i === 0 ? 'Now: ' : 'Pin ' + i + ': ') + TYPE_SHORT[ty],
+    (i, ty) => (i === 0 ? 'Now: ' : i + ': ') + TYPE_SHORT[ty]
+  ];
+  const gap = narrow ? 8 : 14;
+  const types = [p.type].concat(pinned.map(q => q.type));
+  let labels = [];
+  for (const tier of tiers) {
+    labels = types.map((ty, i) => tier(i, ty));
+    const total = labels.reduce((sum, l) => sum + 16 + fontWidth(l) + gap, 0) - gap;
+    if (total <= pw - 20) break;
   }
-  for (const e of entries) {
+  let lx = px + 10;
+  for (let i = 0; i < labels.length; i++) {
     noStroke();
-    fill(e[1]);
+    fill(TRACE_COLORS[i]);
     rect(lx, legendY - 5, 12, 10);
     fill('black');
-    text(e[0], lx + 16, legendY);
-    lx += 16 + textWidth(e[0]) + 14;
+    text(labels[i], lx + 16, legendY);
+    lx += 16 + fontWidth(labels[i]) + gap;
   }
 }
 
@@ -458,7 +499,12 @@ function positionControls() {
 
   typeSelect.position(narrow ? 60 : 70, drawHeight + 6);
   viewSelect.position(half + (narrow ? 50 : 58), drawHeight + 6);
-  viewSelect.style('max-width', Math.max(90, half - 70) + 'px');
+  viewSelect.style('max-width', Math.max(90, canvasWidth - (half + (narrow ? 50 : 58)) - 8) + 'px');
+  // shorter option text on phones so the selected item is not clipped (values are unchanged)
+  const viewTexts = narrow ? ['Continuous x(t)', 'Discrete x[n]', 'Both']
+                           : ['Continuous-time x(t)', 'Discrete-time x[n]', 'Both'];
+  const viewOptions = viewSelect.elt.options;
+  for (let i = 0; i < viewOptions.length && i < viewTexts.length; i++) viewOptions[i].text = viewTexts[i];
 
   ampSlider.position(labelW, drawHeight + 42);
   freqSlider.position(half + labelW, drawHeight + 42);

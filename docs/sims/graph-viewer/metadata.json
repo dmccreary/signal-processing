@@ -1,79 +1,419 @@
 {
-  "title": "Learning Graph Viewer",
-  "description": "Interactive visualization of learning graphs showing concept dependencies with search, taxonomy filtering, and statistics.",
-  "creator": "Dan McCreary",
-  "date": "2024-01-01",
-  "subject": [
-    "Education",
-    "Graph Visualization",
-    "Learning Graphs",
-    "Knowledge Mapping"
-  ],
-  "type": "Interactive Simulation",
-  "format": "text/html",
-  "language": "en",
-  "rights": "CC BY-NC-SA 4.0",
-  "identifier": "https://dmccreary.github.io/signal-processing/sims/graph-viewer/",
-  "publisher": "Dan McCreary",
-  "educationalLevel": "Undergraduate",
-  "learningResourceType": "simulation",
-  "audience": "Educators, Students",
-  "version": "2.0.0",
-  "bloomLevel": [
-    "Understand",
-    "Analyze"
-  ],
-  "concepts": [
-    "Learning graphs",
-    "Concept dependencies",
-    "Knowledge visualization",
-    "Taxonomy"
-  ],
-  "prerequisites": [
-    "Basic understanding of graph concepts"
-  ],
-  "library": "vis-network",
-  "visualizationType": [
-    "animation",
-    "graph",
-    "interactive-demo",
-    "network",
-    "simulation"
-  ],
-  "learningObjectives": [
-    "Identify prerequisite dependencies between concepts by tracing the directed edges of a learning graph",
-    "Filter the graph by taxonomy category using the legend checkboxes to isolate a single topic area",
-    "Explain why a nonzero orphan count signals concepts that lack prerequisite or dependent connections",
-    "Locate a specific concept node with the type-ahead search and interpret its group assignment",
-    "Evaluate a lesson sequence by progressively enabling foundation categories before advanced ones"
-  ],
-  "bloomsTaxonomy": [
-    "Remember",
-    "Apply",
-    "Create"
-  ],
-  "pedagogical": {
-    "pattern": "reference",
-    "bloomAlignment": [
-      "remember",
-      "apply",
-      "evaluate"
-    ],
-    "bloomVerbs": [
-      "identify",
-      "list",
-      "recognize",
-      "apply",
-      "illustrate"
-    ],
-    "pacing": "self-paced",
-    "supportsPrediction": false,
-    "dataVisibility": "medium",
-    "feedbackType": [
-      "immediate",
-      "corrective",
-      "explanatory"
-    ],
-    "interactionStyle": "observe"
-  }
+  "microsim": {
+    "dublinCore": {
+      "title": "Learning Graph Viewer",
+      "creator": [
+        "Dan McCreary"
+      ],
+      "subject": [
+        "Learning graphs",
+        "Concept dependencies",
+        "Prerequisite structure",
+        "Knowledge mapping",
+        "Signal processing curriculum"
+      ],
+      "description": "Interactive visualization of the course learning graph showing concept dependencies, with taxonomy filtering, type-ahead search and live visible node, visible edge and foundational statistics. Installed from the book-installer viewer template v1.04.",
+      "publisher": "Dan McCreary",
+      "contributor": [
+        "Claude (Anthropic)"
+      ],
+      "date": "2024-10-18",
+      "type": "Interactive Simulation",
+      "format": "text/html",
+      "identifier": "https://dmccreary.github.io/signal-processing/sims/graph-viewer/",
+      "language": "en",
+      "relation": [
+        "Learning Graph",
+        "Learning Graph Viewer V1"
+      ],
+      "rights": "CC BY-NC-SA 4.0"
+    },
+    "search": {
+      "tags": [
+        "learning graph",
+        "concept dependencies",
+        "prerequisites",
+        "taxonomy",
+        "vis-network",
+        "course planning",
+        "knowledge graph"
+      ],
+      "searchKeywords": [
+        "learning graph viewer",
+        "concept dependency graph",
+        "prerequisite graph",
+        "taxonomy filter",
+        "foundational concepts"
+      ],
+      "visualizationType": [
+        "graph",
+        "interactive-demo",
+        "data-visualization"
+      ],
+      "interactionLevel": "high",
+      "complexity": 4,
+      "relatedConcepts": [
+        "Learning graphs",
+        "Concept dependencies",
+        "Prerequisites",
+        "Taxonomy",
+        "Directed acyclic graph"
+      ],
+      "applicationDomains": [
+        "education",
+        "exploration",
+        "analysis"
+      ],
+      "showcase": false
+    },
+    "educational": {
+      "gradeLevel": [
+        "Undergraduate"
+      ],
+      "subjectArea": [
+        "Engineering",
+        "Computer Science"
+      ],
+      "topic": [
+        "Learning graphs",
+        "Concept dependencies",
+        "Taxonomy categories",
+        "Course planning"
+      ],
+      "learningObjectives": [
+        "Identify the prerequisites of a concept by tracing the arrows that point into its node",
+        "Use the category checkboxes to isolate one category and predict the node and edge counts before reading them from the statistics",
+        "Explain why the edge count jumps when a second category is shown, even though the node count only adds the new concepts",
+        "Locate a concept with the search box and state which category it belongs to",
+        "Evaluate a study sequence by deciding which categories must be shown together so that every visible concept has all of its prerequisites on the screen"
+      ],
+      "bloomsTaxonomy": [
+        "Understand",
+        "Apply",
+        "Analyze",
+        "Evaluate"
+      ],
+      "prerequisites": [
+        "Reading a directed graph",
+        "The idea of a prerequisite"
+      ],
+      "duration": {
+        "typical": 20,
+        "range": {
+          "min": 10,
+          "max": 40
+        }
+      },
+      "difficulty": "Beginner",
+      "scaffolding": {
+        "type": [
+          "guided-discovery",
+          "feedback"
+        ],
+        "adaptability": "fixed",
+        "removal": "user-controlled"
+      },
+      "misconceptions": [
+        {
+          "misconception": "An arrow points from a concept to the things it needs",
+          "correction": "In this book's learning graph arrows point from a prerequisite to the concept that depends on it",
+          "evidence": "Search for Real Numbers: it has no arrow pointing in and 13 arrows leaving it"
+        },
+        {
+          "misconception": "Foundational counts the concepts that have no prerequisites",
+          "correction": "The statistic counts visible concepts with no outgoing arrow. This book's learning-graph.json stores arrows from prerequisite to dependent, so it counts concepts that nothing depends on (112 of 200); only Real Numbers has no prerequisite",
+          "evidence": "With all categories checked the statistics read Foundational 112, yet Real Numbers is the only node with no arrow pointing in"
+        }
+      ]
+    },
+    "technical": {
+      "framework": "other",
+      "version": "1.04",
+      "canvasDimensions": {
+        "width": 900,
+        "height": 700,
+        "responsive": true
+      },
+      "dependencies": [
+        "vis-network 10.1.2 (standalone UMD build from unpkg)",
+        "book-installer learning-graph viewer template v1.04"
+      ],
+      "browserCompatibility": [
+        "Chrome 90+",
+        "Firefox 88+",
+        "Safari 14+",
+        "Edge 90+"
+      ],
+      "performance": {
+        "memoryUsage": "moderate",
+        "loadTime": 1500
+      },
+      "deviceRequirements": {
+        "minScreenWidth": 320,
+        "touchSupport": true,
+        "keyboardRequired": false,
+        "mouseRequired": false,
+        "networkRequired": true
+      },
+      "accessibility": {
+        "screenReader": true,
+        "keyboardNavigation": true,
+        "colorContrast": true,
+        "altText": true,
+        "screenReaderScript": "Interactive network diagram of the course learning graph. Each node is a concept and each arrow points from a prerequisite to a concept that depends on it. Use the category checkboxes in the sidebar to show or hide a category and the search box to find a concept by name."
+      }
+    },
+    "userInterface": {
+      "layoutType": "two-column",
+      "layoutPattern": "collapsible-sidebar-left-network-right",
+      "colorScheme": {
+        "drawingArea": "aliceblue",
+        "controlArea": "white",
+        "accent": "green",
+        "text": "black"
+      },
+      "responsiveBreakpoints": [
+        {
+          "minWidth": 0,
+          "layout": "below 768 px the sidebar narrows to 250 px and can be collapsed with the menu button"
+        }
+      ],
+      "controls": [
+        {
+          "id": "toggle-sidebar",
+          "type": "button",
+          "label": "Menu (hamburger) button",
+          "description": "Collapses or expands the sidebar content",
+          "group": "sidebar",
+          "properties": {
+            "style": "secondary"
+          }
+        },
+        {
+          "id": "search",
+          "type": "text-input",
+          "label": "Search Concepts",
+          "description": "Type-ahead search over all concepts (two or more characters, at most 10 results); clicking a result zooms to and selects the node",
+          "group": "search",
+          "properties": {
+            "placeholder": "Type to search..."
+          }
+        },
+        {
+          "id": "check-all",
+          "type": "button",
+          "label": "Check All",
+          "description": "Shows every category",
+          "group": "legend",
+          "properties": {
+            "style": "secondary"
+          }
+        },
+        {
+          "id": "uncheck-all",
+          "type": "button",
+          "label": "Uncheck All",
+          "description": "Hides every category",
+          "group": "legend",
+          "properties": {
+            "style": "secondary"
+          }
+        },
+        {
+          "id": "group-MATH",
+          "type": "checkbox",
+          "label": "Mathematical Foundations",
+          "description": "Shows or hides every concept in the Mathematical Foundations category (MATH)",
+          "group": "legend",
+          "properties": {
+            "default": true
+          }
+        },
+        {
+          "id": "group-SIG",
+          "type": "checkbox",
+          "label": "Signal Fundamentals",
+          "description": "Shows or hides every concept in the Signal Fundamentals category (SIG)",
+          "group": "legend",
+          "properties": {
+            "default": true
+          }
+        },
+        {
+          "id": "group-SYS",
+          "type": "checkbox",
+          "label": "System Properties",
+          "description": "Shows or hides every concept in the System Properties category (SYS)",
+          "group": "legend",
+          "properties": {
+            "default": true
+          }
+        },
+        {
+          "id": "group-CONV",
+          "type": "checkbox",
+          "label": "Convolution and Correlation",
+          "description": "Shows or hides every concept in the Convolution and Correlation category (CONV)",
+          "group": "legend",
+          "properties": {
+            "default": true
+          }
+        },
+        {
+          "id": "group-SAMP",
+          "type": "checkbox",
+          "label": "Sampling and Quantization",
+          "description": "Shows or hides every concept in the Sampling and Quantization category (SAMP)",
+          "group": "legend",
+          "properties": {
+            "default": true
+          }
+        },
+        {
+          "id": "group-FOUR",
+          "type": "checkbox",
+          "label": "Fourier Analysis",
+          "description": "Shows or hides every concept in the Fourier Analysis category (FOUR)",
+          "group": "legend",
+          "properties": {
+            "default": true
+          }
+        },
+        {
+          "id": "group-XFRM",
+          "type": "checkbox",
+          "label": "Advanced Transforms",
+          "description": "Shows or hides every concept in the Advanced Transforms category (XFRM)",
+          "group": "legend",
+          "properties": {
+            "default": true
+          }
+        },
+        {
+          "id": "group-FILT",
+          "type": "checkbox",
+          "label": "Filter Design",
+          "description": "Shows or hides every concept in the Filter Design category (FILT)",
+          "group": "legend",
+          "properties": {
+            "default": true
+          }
+        },
+        {
+          "id": "group-ADAP",
+          "type": "checkbox",
+          "label": "Adaptive Processing",
+          "description": "Shows or hides every concept in the Adaptive Processing category (ADAP)",
+          "group": "legend",
+          "properties": {
+            "default": true
+          }
+        },
+        {
+          "id": "group-RAND",
+          "type": "checkbox",
+          "label": "Stochastic Processes",
+          "description": "Shows or hides every concept in the Stochastic Processes category (RAND)",
+          "group": "legend",
+          "properties": {
+            "default": true
+          }
+        },
+        {
+          "id": "group-ADVN",
+          "type": "checkbox",
+          "label": "Advanced Topics",
+          "description": "Shows or hides every concept in the Advanced Topics category (ADVN)",
+          "group": "legend",
+          "properties": {
+            "default": true
+          }
+        },
+        {
+          "id": "group-APPL",
+          "type": "checkbox",
+          "label": "Applications and AI",
+          "description": "Shows or hides every concept in the Applications and AI category (APPL)",
+          "group": "legend",
+          "properties": {
+            "default": true
+          }
+        }
+      ],
+      "visualElements": [
+        {
+          "type": "graph",
+          "description": "Force-directed network of the learning graph; node color is the taxonomy category, labels appear when zoomed in, and arrows point from prerequisite to dependent concept",
+          "interactive": true,
+          "updateTriggers": [
+            "check-all",
+            "uncheck-all",
+            "group-MATH",
+            "group-SIG",
+            "group-SYS",
+            "group-CONV",
+            "group-SAMP",
+            "group-FOUR",
+            "group-XFRM",
+            "group-FILT",
+            "group-ADAP",
+            "group-RAND",
+            "group-ADVN",
+            "group-APPL",
+            "search"
+          ]
+        },
+        {
+          "type": "text-display",
+          "description": "Statistics list with the Visible Nodes, Visible Edges and Foundational counts",
+          "interactive": false,
+          "updateTriggers": [
+            "check-all",
+            "uncheck-all",
+            "group-MATH",
+            "group-SIG",
+            "group-SYS",
+            "group-CONV",
+            "group-SAMP",
+            "group-FOUR",
+            "group-XFRM",
+            "group-FILT",
+            "group-ADAP",
+            "group-RAND",
+            "group-ADVN",
+            "group-APPL"
+          ]
+        }
+      ]
+    },
+    "simulation": {
+      "model": {
+        "type": "algorithmic",
+        "description": "Filters a directed graph by node attribute and recomputes the visible node count, the visible edge count (both endpoints visible) and the foundational count (visible nodes with no outgoing arrow)",
+        "algorithms": [
+          "forceAtlas2Based layout",
+          "visibility filtering by group",
+          "substring search over all node labels",
+          "log-scaled node size from the Concept Impact Score (when present)"
+        ]
+      }
+    },
+    "usage": {
+      "recommendedUsage": [
+        "exploration",
+        "demonstration",
+        "individual-study"
+      ],
+      "instructionalStrategies": [
+        "Predict-then-verify with the category filters",
+        "Prerequisite tracing from a searched concept",
+        "Gap analysis: compare a concept's incoming arrows with all categories and with a chosen subset"
+      ],
+      "extensions": [
+        "Compare with the Learning Graph Viewer V1, which pins foundation and goal nodes",
+        "Load a different learning-graph.json to inspect another course"
+      ]
+    }
+  },
+  "canvasHeight": 700
 }

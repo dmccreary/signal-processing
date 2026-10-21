@@ -147,7 +147,7 @@ function setup() {
 
   describe('Input and output plots for eight example systems. A selected test for linearity, ' +
     'time-invariance, causality or stability overlays the two signals that should be equal, ' +
-    'reports whether they match, and badges list every property of the selected system.', LABEL);
+    'reports whether they match, and badges list every property of the selected system.');
 }
 
 // ---------------------------------------------------------------------------
@@ -354,12 +354,34 @@ function drawBadges(sys, testId) {
     ['BIBO stable', sys.stable, 'stable'],
     ['Memoryless', sys.memoryless, 'memoryless']
   ];
-  const narrow = canvasWidth < 600;
   const gap = 6;
   const bw = (canvasWidth - 20 - gap * 4) / 5;
-  textSize(narrow ? 10 : 13);
+  const bh = 30;
+  textStyle(NORMAL);
+
+  // one line ("Linear: yes") when every badge fits at 12 px, otherwise two
+  // lines (name above yes/no), with the type size shrunk until the longest
+  // name fits inside the badge
+  textSize(12);
+  let oneLine = true;
+  for (const it of items) {
+    if (advanceWidth(it[0] + ': ' + (it[1] ? 'yes' : 'no')) > bw - 10) oneLine = false;
+  }
+  let badgeSize = 13;
+  if (!oneLine) {
+    badgeSize = 12;
+    textSize(badgeSize);
+    while (badgeSize > 9) {
+      textSize(badgeSize);
+      let widest = 0;
+      for (const it of items) widest = Math.max(widest, advanceWidth(it[0]));
+      if (widest <= bw - 8) break;
+      badgeSize--;
+    }
+  }
+
   for (let i = 0; i < items.length; i++) {
-    const bx = 10 + i * (bw + gap), by = 38, bh = 28;
+    const bx = 10 + i * (bw + gap), by = 38;
     const active = items[i][2] === testId;
     stroke(active ? 'black' : 'silver');
     strokeWeight(active ? 2.5 : 1);
@@ -368,7 +390,14 @@ function drawBadges(sys, testId) {
     noStroke();
     fill(items[i][1] ? 'darkgreen' : 'firebrick');
     textAlign(CENTER, CENTER);
-    text(items[i][0] + ': ' + (items[i][1] ? 'yes' : 'no'), bx + bw / 2, by + bh / 2);
+    textSize(badgeSize);
+    const yn = items[i][1] ? 'yes' : 'no';
+    if (oneLine) {
+      text(items[i][0] + ': ' + yn, bx + bw / 2, by + bh / 2);
+    } else {
+      text(items[i][0], bx + bw / 2, by + 9);
+      text(yn, bx + bw / 2, by + 21);
+    }
   }
   strokeWeight(1);
 }
@@ -488,9 +517,27 @@ function drawPlot(p, curves, axisName, showTime, r) {
     fill('black');
     textAlign(LEFT, CENTER);
     text(c.label, lx + 24, ly);
-    lx += 26 + textWidth(c.label) + 12;
+    lx += 26 + advanceWidth(c.label) + 12;
   }
   strokeWeight(1);
+}
+
+// split a string into lines no wider than maxW (current font settings)
+function wrapLines(str, maxW) {
+  const words = String(str).trim().split(/\s+/);
+  const lines = [];
+  let line = '';
+  for (const w of words) {
+    const trial = line === '' ? w : line + ' ' + w;
+    if (line !== '' && advanceWidth(trial) > maxW) {
+      lines.push(line);
+      line = w;
+    } else {
+      line = trial;
+    }
+  }
+  if (line !== '') lines.push(line);
+  return lines;
 }
 
 function drawExplanation(sys, testId, r) {
@@ -502,7 +549,6 @@ function drawExplanation(sys, testId, r) {
 
   const truth = sys[testId];
   const test = TESTS.find(t => t.id === testId);
-  const narrow = canvasWidth < 600;
   let headline, headColor;
   if (testId === 'stable') {
     if (r.growing) headline = 'The output is still growing at t = 10 s. Its magnitude has reached ' + r.peak.toFixed(1) + ' for an input bounded by ' + r.bound.toFixed(1) + '.';
@@ -529,16 +575,32 @@ function drawExplanation(sys, testId, r) {
     headColor = 'firebrick';
   }
 
+  // choose the largest type size (14 px down to 10 px) at which the verdict
+  // line(s) and the reason both fit inside the panel
+  const maxW = pw - 20;
+  const gap = 8;
+  let size = 14, headLines = [], whyLines = [], lineH = 18;
+  for (; size >= 10; size--) {
+    lineH = Math.round(size * 1.3);
+    textSize(size);
+    textStyle(BOLD);
+    headLines = wrapLines(verdict + headline, maxW);
+    textStyle(NORMAL);
+    whyLines = wrapLines('Why: ' + sys.why[testId], maxW);
+    if ((headLines.length + whyLines.length) * lineH + gap <= ph - 14) break;
+  }
+
   noStroke();
   textAlign(LEFT, TOP);
+  textSize(size);
+  let y = py + 8;
   textStyle(BOLD);
-  textSize(narrow ? 12 : 14);
   fill(headColor);
-  text(verdict + headline, px + 10, py + 8, pw - 20, 40);
+  for (const ln of headLines) { text(ln, px + 10, y); y += lineH; }
+  y += gap;
   textStyle(NORMAL);
   fill('black');
-  textSize(narrow ? 11 : 14);
-  text('Why: ' + sys.why[testId], px + 10, py + 46, pw - 20, 44);
+  for (const ln of whyLines) { text(ln, px + 10, y); y += lineH; }
 }
 
 function drawControlLabels(testId, A, f, t0) {
@@ -549,7 +611,8 @@ function drawControlLabels(testId, A, f, t0) {
   textAlign(LEFT, CENTER);
   textSize(narrow ? 13 : defaultTextSize);
   text('System:', 10, drawHeight + 17);
-  text('Test:', half + 10, drawHeight + 17);
+  if (narrow) text('Test:', half + 10, drawHeight + 87);
+  else text('Test:', half + 10, drawHeight + 17);
   text((narrow ? 'A: ' : 'Amplitude A: ') + A.toFixed(1), 10, drawHeight + 52);
   if (testId === 'stable') {
     fill('gray');
@@ -570,10 +633,19 @@ function positionControls() {
   const half = canvasWidth / 2;
   const labelW = narrow ? 95 : sliderLeftMargin;
   const sliderW = Math.max(40, half - labelW - 12);
-  systemSelect.position(narrow ? 65 : 75, drawHeight + 6);
-  systemSelect.style('max-width', Math.max(80, half - (narrow ? 70 : 85)) + 'px');
-  testSelect.position(half + (narrow ? 48 : 55), drawHeight + 6);
-  testSelect.style('max-width', Math.max(80, half - 65) + 'px');
+  if (narrow) {
+    // phone width: System gets the whole first row so its long names fit,
+    // Test sits beside the time-shift slider
+    systemSelect.position(65, drawHeight + 6);
+    systemSelect.style('max-width', Math.max(80, canvasWidth - 65 - 10) + 'px');
+    testSelect.position(half + 48, drawHeight + 77);
+    testSelect.style('max-width', Math.max(80, half - 58) + 'px');
+  } else {
+    systemSelect.position(75, drawHeight + 6);
+    systemSelect.style('max-width', Math.max(80, half - 85) + 'px');
+    testSelect.position(half + 55, drawHeight + 6);
+    testSelect.style('max-width', Math.max(80, half - 65) + 'px');
+  }
   ampSlider.position(labelW, drawHeight + 42);
   freqSlider.position(half + labelW, drawHeight + 42);
   shiftSlider.position(labelW, drawHeight + 77);
@@ -584,6 +656,13 @@ function windowResized() {
   updateCanvasSize();
   resizeCanvas(canvasWidth, canvasHeight);
   positionControls();
+}
+
+// advance width of a string including its spaces: in p5 2.x textWidth()
+// measures tight glyph bounds and drops spaces, so runs of text placed side
+// by side (the legend entries) are measured with fontWidth()
+function advanceWidth(s) {
+  return typeof fontWidth === 'function' ? fontWidth(String(s)) : textWidth(String(s));
 }
 
 function updateCanvasSize() {

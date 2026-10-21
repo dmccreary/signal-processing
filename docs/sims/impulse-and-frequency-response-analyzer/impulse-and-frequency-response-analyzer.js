@@ -273,6 +273,18 @@ function describeSystem(sys) {
 // Drawing
 // ---------------------------------------------------------------------------
 
+// Below 600 px the plots shrink, so fonts shrink and long captions fall back to short ones.
+function isNarrow() { return canvasWidth < 600; }
+function tickSize() { return isNarrow() ? 12 : 13; }
+function captionSize() { return isNarrow() ? 11 : 14; }
+
+// Return the first candidate string that is at most maxW pixels wide in the current
+// font (the last, shortest candidate if none fits).  fontWidth() counts spaces; textWidth() does not.
+function fitText(candidates, maxW) {
+  for (const c of candidates) if (fontWidth(c) <= maxW) return c;
+  return candidates[candidates.length - 1];
+}
+
 function draw() {
   updateCanvasSize();
 
@@ -290,7 +302,7 @@ function draw() {
 
   // 2 x 2 grid of plots: time domain on the left, frequency domain on the right
   const colW = canvasWidth / 2;
-  const leftPad = 50, rightPad = 12, ph = 168;
+  const leftPad = 50, rightPad = 14, ph = 168;
   plotRects = {
     h: { x: leftPad, y: 58, w: colW - leftPad - rightPad, h: ph },
     mag: { x: colW + leftPad, y: 58, w: colW - leftPad - rightPad, h: ph },
@@ -310,11 +322,12 @@ function draw() {
   noStroke();
   fill('black');
   textAlign(CENTER, TOP);
-  textSize(canvasWidth < 600 ? 17 : 22);
+  textSize(isNarrow() ? 17 : 22);
   text('Impulse and Frequency Response Analyzer', canvasWidth / 2, 8);
 
   // one-line summary of the selected system
-  textSize(canvasWidth < 600 ? 11 : 13);
+  textSize(captionSize());
+  textLeading(captionSize() + 3);
   textAlign(LEFT, TOP);
   text(describeSystem(sys), 12, 474, canvasWidth - 24, 34);
 
@@ -358,9 +371,24 @@ function tickLabel(v, step) {
   return v.toFixed(2);
 }
 
-function drawCaption(p, name, readout) {
+// Caption above a plot: a bold name on the left and a red read-out of the cursor on the right.
+// names and readouts are candidate strings from longest to shortest; the longest read-out is
+// preferred, then the longest name that leaves a gap of 10 px between the two.
+function drawCaption(p, names, readouts) {
   noStroke();
-  textSize(canvasWidth < 600 ? 11 : 13);
+  textSize(captionSize());
+  textStyle(BOLD);
+  const nameW = names.map(n => fontWidth(n));
+  textStyle(NORMAL);
+  let name = names[names.length - 1], readout = readouts[readouts.length - 1];
+  let found = false;
+  for (let r = 0; r < readouts.length && !found; r++) {
+    for (let n = 0; n < names.length && !found; n++) {
+      if (nameW[n] + 10 + fontWidth(readouts[r]) <= p.w) {
+        name = names[n]; readout = readouts[r]; found = true;
+      }
+    }
+  }
   fill('black');
   textAlign(LEFT, BOTTOM);
   textStyle(BOLD);
@@ -396,7 +424,7 @@ function drawTimePlot(p, sys, which, edges, showTimeAxis) {
   }
   // leave room above and below zero for the arrows that stand for impulses
   const hasArrows = isStepPlot ? sys.sImpulse !== 0 : (sys.hImpulse !== 0 || sys.hDoublet !== 0);
-  if (hasArrows && sys.hImpulse === 0) { lo = Math.min(lo, -1); hi = Math.max(hi, 1); }
+  if (hasArrows && sys.hImpulse === 0) { lo = Math.min(lo, -1.2); hi = Math.max(hi, 1.2); }
   if (!isStepPlot && sys.hImpulse !== 0) hi = Math.max(hi, -lo * 0.4, 1);
   if (hi - lo < 1e-9) { lo = -1; hi = 1; }
   const range = niceRange(lo, hi);
@@ -407,7 +435,7 @@ function drawTimePlot(p, sys, which, edges, showTimeAxis) {
   stroke('silver');
   strokeWeight(1);
   rect(p.x, p.y, p.w, p.h);
-  textSize(12);
+  textSize(tickSize());
   for (let v = range.lo; v <= range.hi + range.step * 1e-6; v += range.step) {
     stroke(Math.abs(v) < range.step * 1e-6 ? 'gray' : 'gainsboro');
     line(p.x, Y(v), p.x + p.w, Y(v));
@@ -427,7 +455,7 @@ function drawTimePlot(p, sys, which, edges, showTimeAxis) {
   if (showTimeAxis) {
     noStroke();
     fill('black');
-    textSize(13);
+    textSize(isNarrow() ? 13 : 14);
     textAlign(CENTER, TOP);
     text('Time t (s)', p.x + p.w / 2, p.y + p.h + 19);
   }
@@ -466,7 +494,7 @@ function drawTimePlot(p, sys, which, edges, showTimeAxis) {
   const zeroY = Y(0);
   const arrowLen = Math.min(p.h * 0.36, zeroY - p.y - 5);   // keep arrow tips inside the plot
   noStroke();
-  textSize(12);
+  textSize(tickSize());
   textAlign(LEFT, TOP);
   if (!isStepPlot && sys.hImpulse !== 0) {
     drawArrow(X(0), zeroY, zeroY - arrowLen, 'blue');
@@ -477,7 +505,9 @@ function drawTimePlot(p, sys, which, edges, showTimeAxis) {
     drawArrow(X(0) - 4, zeroY, zeroY - arrowLen, 'blue');
     drawArrow(X(0) + 4, zeroY, zeroY + arrowLen, 'blue');
     noStroke(); fill('blue');
-    text('doublet ' + sys.hDoublet.toFixed(3) + '·δ′(t)', X(0) + 12, zeroY - arrowLen - 2);
+    const dTag = fitText(['doublet ' + sys.hDoublet.toFixed(3) + '·δ′(t)', sys.hDoublet.toFixed(3) + '·δ′(t)'],
+      p.x + p.w - (X(0) + 12) - 2);
+    text(dTag, X(0) + 12, zeroY - arrowLen - 2);
   }
   if (isStepPlot && sys.sImpulse !== 0) {
     for (const e of edges) {
@@ -485,7 +515,9 @@ function drawTimePlot(p, sys, which, edges, showTimeAxis) {
       drawArrow(X(e.t), zeroY, zeroY + (up ? -arrowLen : arrowLen), 'darkgreen');
     }
     noStroke(); fill('darkgreen');
-    text('impulses, area ' + sys.sImpulse.toFixed(3) + ' per unit jump', p.x + 6, p.y + 4);
+    const iTag = fitText(['impulses, area ' + sys.sImpulse.toFixed(3) + ' per unit jump',
+      'area ' + sys.sImpulse.toFixed(3) + ' per jump', 'area ' + sys.sImpulse.toFixed(3)], p.w - 12);
+    text(iTag, p.x + 6, p.y + 4);
   }
 
   // cursor
@@ -499,19 +531,18 @@ function drawTimePlot(p, sys, which, edges, showTimeAxis) {
   noStroke();
   circle(X(tc), Y(vc), 8);
 
-  const narrow = canvasWidth < 600;
-  let name;
-  if (!isStepPlot) name = narrow ? 'h(t)' : 'Impulse response h(t)';
-  else if (edges.length === 1) name = narrow ? 's(t)' : 'Step response s(t)';
-  else name = narrow ? 'y(t)' : 'Output y(t) = x(t) * h(t)';
   const symbol = !isStepPlot ? 'h' : (edges.length === 1 ? 's' : 'y');
-  drawCaption(p, name, symbol + '(' + tc.toFixed(2) + ' s) = ' + vc.toFixed(3));
+  let names;
+  if (!isStepPlot) names = ['Impulse response h(t)', 'h(t)'];
+  else if (edges.length === 1) names = ['Step response s(t)', 's(t)'];
+  else names = ['Output y(t) = x(t) * h(t)', 'y(t)'];
+  drawCaption(p, names, [symbol + '(' + tc.toFixed(2) + ' s) = ' + vc.toFixed(3), symbol + ' = ' + vc.toFixed(3)]);
 }
 
 function freqX(p, f) { return p.x + Math.log(f / F_START) / Math.log(F_END / F_START) * p.w; }
 
 function drawFrequencyGrid(p, showAxisLabel) {
-  textSize(12);
+  textSize(tickSize());
   for (let decade = 0.1; decade <= F_END * 1.0001; decade *= 10) {
     for (let m = 1; m < 10; m++) {
       const f = decade * m;
@@ -527,9 +558,12 @@ function drawFrequencyGrid(p, showAxisLabel) {
   if (showAxisLabel) {
     noStroke();
     fill('black');
-    textSize(13);
+    textSize(isNarrow() ? 13 : 14);
     textAlign(CENTER, TOP);
-    text('Frequency f (Hz), log scale', p.x + p.w / 2, p.y + p.h + 19);
+    // centred on the plot, so it may use only twice the distance to the nearer canvas edge
+    const room = 2 * Math.min(p.x + p.w / 2, canvasWidth - (p.x + p.w / 2)) - 4;
+    text(fitText(['Frequency f (Hz), log scale', 'f (Hz), log scale', 'f (Hz)'], room),
+      p.x + p.w / 2, p.y + p.h + 19);
   }
 }
 
@@ -540,7 +574,7 @@ function drawCutoffMarker(p, sys) {
   drawingContext.setLineDash([]);
   noStroke();
   fill('chocolate');
-  textSize(12);
+  textSize(tickSize());
   textAlign(LEFT, BOTTOM);
   const tag = sys.kind === 'resonant' ? 'fₙ' : (sys.kind === 'lowpass' || sys.kind === 'highpass' ? 'fc' : 'f₀');
   text(tag, freqX(p, sys.fc) + 3, p.y + p.h - 2);
@@ -553,7 +587,7 @@ function drawMagnitudePlot(p, sys, fCursor) {
   strokeWeight(1);
   rect(p.x, p.y, p.w, p.h);
   drawFrequencyGrid(p, false);
-  textSize(12);
+  textSize(tickSize());
   for (let db = DB_MIN; db <= DB_MAX; db += 20) {
     stroke(db === 0 ? 'gray' : 'gainsboro');
     line(p.x, Y(db), p.x + p.w, Y(db));
@@ -591,8 +625,10 @@ function drawMagnitudePlot(p, sys, fCursor) {
   noStroke();
   fill('firebrick');
   if (dbc >= DB_MIN && dbc <= DB_MAX) circle(freqX(p, fCursor), Y(dbc), 8);
-  drawCaption(p, canvasWidth < 600 ? 'Gain (dB)' : 'Magnitude of H(f) (dB)',
-    fCursor.toFixed(2) + ' Hz: ' + (canvasWidth < 600 ? '' : Hc.mag.toPrecision(3) + ' = ') + dbc.toFixed(1) + ' dB');
+  const fTag = fCursor.toFixed(2) + ' Hz: ';
+  drawCaption(p, ['Magnitude of H(f) (dB)', 'Gain (dB)', 'Gain'],
+    [fTag + Hc.mag.toPrecision(3) + ' = ' + dbc.toFixed(1) + ' dB', fTag + dbc.toFixed(1) + ' dB',
+      dbc.toFixed(1) + ' dB']);
 }
 
 function drawPhasePlot(p, sys, fCursor) {
@@ -616,7 +652,7 @@ function drawPhasePlot(p, sys, fCursor) {
   strokeWeight(1);
   rect(p.x, p.y, p.w, p.h);
   drawFrequencyGrid(p, true);
-  textSize(12);
+  textSize(tickSize());
   for (let deg = axisLo; deg <= axisHi; deg += step) {
     stroke(deg === 0 ? 'gray' : 'gainsboro');
     line(p.x, Y(deg), p.x + p.w, Y(deg));
@@ -646,11 +682,12 @@ function drawPhasePlot(p, sys, fCursor) {
   noStroke();
   fill('firebrick');
   circle(freqX(p, fCursor), Y(degC), 8);
-  drawCaption(p, canvasWidth < 600 ? 'Phase' : 'Phase of H(f) (degrees)', fCursor.toFixed(2) + ' Hz: ' + degC.toFixed(1) + '°');
+  drawCaption(p, ['Phase of H(f) (degrees)', 'Phase of H(f)', 'Phase'],
+    [fCursor.toFixed(2) + ' Hz: ' + degC.toFixed(1) + '°', degC.toFixed(1) + '°']);
 }
 
 function drawControlLabels(sys) {
-  const narrow = canvasWidth < 600;
+  const narrow = isNarrow();
   const half = canvasWidth / 2;
   const isFilter = sys.kind === 'lowpass' || sys.kind === 'highpass';
   noStroke();
@@ -681,14 +718,17 @@ function drawControlLabels(sys) {
 // ---------------------------------------------------------------------------
 
 function positionControls() {
-  const narrow = canvasWidth < 600;
+  const narrow = isNarrow();
   const half = canvasWidth / 2;
   const labelW = narrow ? 95 : sliderLeftMargin + 15;
   const sliderW = Math.max(40, half - labelW - 12);
-  systemSelect.position(narrow ? 65 : 75, drawHeight + 6);
-  systemSelect.style('max-width', Math.max(80, half - 85) + 'px');
-  inputSelect.position(half + (narrow ? 52 : 60), drawHeight + 6);
-  inputSelect.style('max-width', Math.max(80, half - 70) + 'px');
+  const selectFont = narrow ? '12px' : '15px';
+  systemSelect.style('font-size', selectFont);
+  inputSelect.style('font-size', selectFont);
+  systemSelect.position(narrow ? 62 : 75, drawHeight + 6);
+  systemSelect.style('max-width', Math.max(80, half - (narrow ? 66 : 85)) + 'px');
+  inputSelect.position(half + (narrow ? 50 : 60), drawHeight + 6);
+  inputSelect.style('max-width', Math.max(80, half - (narrow ? 56 : 70)) + 'px');
   cutoffSlider.position(labelW, drawHeight + 42);
   orderSlider.position(half + labelW, drawHeight + 42);
   dampingSlider.position(labelW, drawHeight + 77);

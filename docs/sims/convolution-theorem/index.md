@@ -88,8 +88,8 @@ at $L = 11$ the status line turns green with a maximum error of 0. At $L = 16$ t
 samples are zeros.
 
 **Activity 2: The theorem in the frequency domain (6 min).** Return to $L = 8$. The gold rings sit on every
-circular sample, the red ones included, even though the result is wrong: the circular-panel legend reports
-that the two routes differ by 1.8e−15, which is rounding error. Point at bin $k = 0$: the read-out shows $|X[0]| = 20.00$,
+circular sample, the red ones included, even though the result is wrong: in a window at least 700 px wide the
+circular-panel legend reports that the two routes differ by 1.8e−15, which is rounding error. Point at bin $k = 0$: the read-out shows $|X[0]| = 20.00$,
 $|H[0]| = 4.00$ and $|Y[0]| = 80.00$, the sums of $x$, $h$ and $y_c$. Now choose the exponential for $x$ and
 point at $k = 2$: $|X[2]| = 0.65$ but $|H[2]| = 0.00$, so $|Y[2]| = 0.00$. A 4-sample rectangle padded to 8
 samples has zeros at $k$ = 2, 4 and 6, and the product inherits every zero.

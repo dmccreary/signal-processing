@@ -1,127 +1,183 @@
 ---
 title: Bass and Treble Amplifier Controls
-description: Interactive simulation of classic amplifier frequency response with adjustable bass and treble controls.
+description: Frequency response of an amplifier's bass and treble controls, drawn as gain in dB against log frequency, with two sliders and a mouse probe that reads the gain.
 image: /sims/base-and-treble/base-and-treble.png
 og:image: /sims/base-and-treble/base-and-treble.png
+twitter:image: /sims/base-and-treble/base-and-treble.png
 social:
    cards: false
-quality_score: 45
-hide:
-  - toc
+quality_score: 100
 ---
+
 # Bass and Treble Amplifier Controls
 
-<iframe src="main.html" height="420" scrolling="no"></iframe>
+<iframe src="main.html" width="100%" height="442px" scrolling="no"></iframe>
 
-To use this MicroSim on your web page, just copy this code into your web page.
+Copy this iframe to your website:
 
 ```html
-<iframe src="/signal-processing/sims/base-and-treble/base-and-treble.html" height="420" scrolling="no" style="overflow: hidden;"></iframe>
+<iframe src="https://dmccreary.github.io/signal-processing/sims/base-and-treble/main.html" width="100%" height="442px" scrolling="no"></iframe>
 ```
 
-[Run the Base and Treble MicroSim](./main.html){ .md-button .md-button--primary }
-[Edit the Base and Treble MicroSim using the p5.js Editor](https://editor.p5js.org/dmccreary/sketches/j1ND7Tl4a)
+[Run MicroSim in Fullscreen](main.html){ .md-button .md-button--primary }
 
-## Discussion
+[Edit in the p5.js Editor](https://editor.p5js.org/dmccreary/sketches/j1ND7Tl4a)
 
-This simulation visualizes one of the most fundamental concepts in audio signal processing: **frequency response modification** using bass and treble controls. Whether you're adjusting the EQ on your car stereo, tweaking settings on Spotify, or mixing music in a studio, you're manipulating the same underlying principles demonstrated here.
+## Description
+
+This MicroSim draws the **frequency response** of a classic amplifier tone control: how much the amplifier boosts
+or cuts a sine wave at each frequency. The horizontal axis is frequency from 20 Hz to 20 kHz on a logarithmic scale,
+and the vertical axis is gain in decibels (dB) from -15 dB to +15 dB. It draws a curve only; no sound is played.
+
+The **Bass** slider sets how much the frequencies below a 500 Hz corner are boosted or cut, and the **Treble**
+slider does the same above a 2 kHz corner. Both sliders run from 0 to 100 and start at 50, which is flat (0 dB).
+The dB value printed next to each slider is the full boost or cut that slider requests, from -12 dB to +12 dB.
+Move the mouse over the plot to move the gold marker and read the gain at any frequency. The marker keeps its last
+position when the mouse leaves the plot. The dotted lines mark the two corner frequencies.
+
+The same idea appears in every graphic equalizer and every "bass" and "treble" knob. This simulation supports the
+equalization material in [Chapter 15: Signal Processing Applications and AI Integration](../../chapters/15-signal-processing-applications-and-ai-integration/index.md)
+and the decibel filter specifications in [Chapter 9: Filter Design Fundamentals](../../chapters/09-filter-design-fundamentals/index.md).
 
 ### What Are Bass and Treble?
 
-**Bass** refers to low-frequency sounds (roughly 20 Hz to 500 Hz)—the deep rumble of thunder, the thump of a kick drum, or the lowest notes on a bass guitar. **Treble** refers to high-frequency sounds (roughly 2,000 Hz to 20,000 Hz)—the shimmer of cymbals, the crispness of vocals, or the brightness of a flute.
+**Bass** is the low-frequency part of a sound (here, roughly 20 Hz to 500 Hz): the thump of a kick drum or the
+lowest notes of a bass guitar. **Treble** is the high-frequency part (here, roughly 2 kHz to 20 kHz): the shimmer of
+cymbals or the crispness of a voice. Turning a knob tells the amplifier to boost or cut one end of the spectrum
+while leaving the middle nearly unchanged.
 
-When you adjust bass or treble controls, you're telling the amplifier to boost or cut specific frequency ranges while leaving others relatively unchanged.
+### Mathematical Model
 
-### Understanding the Frequency Response Curve
+Let $b$ and $t$ be the bass and treble slider values (0 to 100). The plotted gain is the sum of a low shelf and a
+high shelf:
 
-The blue curve in this simulation represents the **frequency response**—how much the amplifier boosts or attenuates (reduces) signals at each frequency. Key observations:
+$$G(f) = 12\,\frac{b-50}{50}\cdot\frac{1}{1+(f/500)^4} \;+\; 12\,\frac{t-50}{50}\cdot\frac{1}{1+(2000/f)^4}\ \text{dB}$$
 
-- **Flat response (both sliders at 50)**: The curve is a horizontal line at 0 dB, meaning all frequencies pass through unchanged
-- **Boosted bass**: The left side of the curve rises above 0 dB, amplifying low frequencies
-- **Cut treble**: The right side of the curve drops below 0 dB, reducing high frequencies
+Each fraction goes smoothly from 1 on one side of its corner to 0 on the other side, and equals exactly $1/2$ at the
+corner. So a shelf reaches half of its full gain at 500 Hz (bass) or 2 kHz (treble). The shelf shape has the same form
+as the squared magnitude of a second-order Butterworth filter, but it is applied to the gain in dB. The model is a
+smooth, illustrative approximation of a tone-control circuit, not a circuit simulation, and it shows magnitude only
+(there is no phase plot).
 
-### The Logarithmic Frequency Scale
+### The Logarithmic Frequency Axis
 
-Notice that the x-axis uses a **logarithmic scale** rather than a linear one. This is standard in audio engineering because:
+Equal distances on the axis are equal frequency **ratios**. From 100 Hz to 200 Hz is one octave, the same width as
+1 kHz to 2 kHz. The corners at 500 Hz and 2 kHz are $\log_2(2000/500) = 2$ octaves apart, and the whole audible
+range, 20 Hz to 20 kHz, is a 1000:1 ratio of about 10 octaves. A linear axis would squeeze every bass note into
+the left-hand sliver of the plot.
 
-1. **Human hearing is logarithmic**: We perceive pitch relationships as ratios. The jump from 100 Hz to 200 Hz sounds like the same "distance" as 1,000 Hz to 2,000 Hz (both are octaves)
-2. **Wide frequency range**: The audible spectrum spans 20 Hz to 20,000 Hz—a 1000:1 ratio. A linear scale would compress the bass frequencies into an unreadable sliver
+### Decibels
 
-### Decibels (dB): The Language of Audio
+Gain in decibels is $G_\text{dB} = 20\log_{10}(A_\text{out}/A_\text{in})$ for amplitudes.
 
-The y-axis shows gain in **decibels (dB)**. This logarithmic unit is used because:
+| Gain | Amplitude factor | Power factor |
+|------|------------------|--------------|
+| +12 dB | 3.98 (about 4) | 15.8 |
+| +6 dB | 2.00 | 3.98 |
+| 0 dB | 1 (unchanged) | 1 |
+| -6 dB | 0.50 | 0.25 |
+| -12 dB | 0.25 | 0.063 |
 
-- **+6 dB** approximately doubles the perceived loudness
-- **-6 dB** approximately halves it
-- **0 dB** means no change (unity gain)
+Because the scale is logarithmic, equal slider steps add equal dB, and equal dB steps multiply the amplitude by equal
+factors. As a rule of thumb the ear needs about +10 dB for a sound to seem twice as loud.
 
-The simulation ranges from -15 dB to +15 dB, representing significant but realistic adjustments for consumer audio equipment.
+## Lesson Plan
 
-### Shelving Filters: The Math Behind the Knobs
+### Learning Objectives
 
-This simulation models **shelving filters**, which are the actual circuits used in bass and treble controls:
+After using this MicroSim, students will be able to:
 
-- **Low-shelf filter** (bass control): Affects all frequencies below a cutoff point (500 Hz in this simulation)
-- **High-shelf filter** (treble control): Affects all frequencies above a cutoff point (2,000 Hz in this simulation)
+1. **Predict** the boost or cut in dB at the low and high ends of the response from the Bass and Treble slider positions, using $12(\text{slider}-50)/50$ dB.
+2. **Interpret** a logarithmic frequency axis by counting octaves between two frequencies on the plot.
+3. **Convert** a gain in dB read from the plot into an amplitude ratio, for example +12 dB to about 4 times and -12 dB to about 0.25 times.
+4. **Explain** why the gain at a shelf corner is half of the full shelf gain.
+5. **Analyze** how the two shelves overlap near 1 kHz, so that the bass control also changes the middle of the spectrum.
 
-The mathematical formula used creates a smooth transition around these cutoff frequencies, which is why you see gradual curves rather than sharp steps.
+### Target Audience
 
-### Exploration Activities
+Undergraduate students in an introductory signal processing or audio engineering course. Plan 15 to 20 minutes.
 
-Try these experiments to deepen your understanding:
+### Prerequisites
 
-1. **Extreme settings**: Move both sliders to their minimum (0) and maximum (100) positions. Notice how the curve creates a "smile" or "frown" shape—terms actually used by audio engineers!
+- Frequency in hertz and the idea of a frequency spectrum
+- Logarithms and powers of ten
+- A first look at the decibel scale
 
-2. **Scooped mids**: Set bass high, treble high, and imagine the midrange frequencies around 1 kHz. This "scooped" sound is popular in heavy metal guitar tones.
+### Activities
 
-3. **The flat response**: Return both sliders to 50 and observe the perfectly flat line. This is what "neutral" or "reference" sound looks like.
+**Activity 1: Flat reference (3 min).** Set Bass = 50 and Treble = 50. The curve lies on the 0 dB line.
+Move the mouse across the plot: the read-out shows 0.0 dB at every frequency, so every tone passes unchanged.
 
-4. **Asymmetric adjustments**: Try boosting bass while cutting treble (or vice versa). This mimics what you might do to compensate for poor speakers or room acoustics.
+**Activity 2: Find the shelf (5 min).** Set Bass = 100 and Treble = 50. The slider label reads +12.0 dB.
 
-5. **Find the cutoff frequencies**: Slowly adjust one slider while watching where the curve begins to deviate from flat. Can you identify the 500 Hz bass cutoff and 2 kHz treble cutoff?
+- Read the gain at 100 Hz: about +12.0 dB, the full shelf.
+- Read the gain at the 500 Hz corner: about +6.0 dB, half of the full shelf.
+- Read the gain at 1 kHz: about +0.7 dB, and at 2 kHz: about 0.0 dB.
+
+**Activity 3: Smile and frown (5 min).** Set Bass = 100 and Treble = 100. The curve is a "smile": +12 dB at both ends.
+Read the gain at 1 kHz: it is +1.4 dB, not 0 dB, because each shelf still adds a little there.
+Now set both sliders to 0. The curve is a "frown" with -12 dB at both ends and -1.4 dB at 1 kHz.
+
+**Activity 4: A tilt through 1 kHz (5 min).** Set Bass = 75 and Treble = 25. The labels read +6.0 dB and -6.0 dB.
+The curve falls from +6 dB at low frequencies to -6 dB at high frequencies and crosses 0 dB at exactly 1 kHz.
+Try Bass = 60 and Treble = 40: the crossing stays at 1 kHz. Whenever the two slider values add up to 100 the crossing is
+at 1 kHz, because 1 kHz is one octave above 500 Hz and one octave below 2 kHz.
+
+### Assessment
+
+1. With Bass = 50 and Treble = 50, what is the gain at 3 kHz?
+   *(Answer: 0 dB. The response is flat, so every frequency passes unchanged.)*
+2. With Bass = 100 and Treble = 50, by what factor is the amplitude of a 100 Hz tone multiplied?
+   *(Answer: the gain at 100 Hz is about +12.0 dB, and $10^{12/20} \approx 4$, so the amplitude is about four times larger.)*
+3. With Bass = 100 and Treble = 50, why is the gain at 500 Hz about +6 dB and not +12 dB?
+   *(Answer: 500 Hz is the shelf corner, where the shelf factor is $1/(1+1) = 1/2$, so the gain is half of 12 dB.)*
+4. With Bass = 50 and Treble = 0, what is the gain at 10 kHz, and what amplitude factor is that?
+   *(Answer: about -12 dB, which is a factor of about 0.25, so the tone is a quarter of its original amplitude.)*
+5. With Bass = 75 and Treble = 25, at what frequency does the curve cross 0 dB, and why?
+   *(Answer: 1 kHz. There the bass boost and the treble cut are both 1/17 of their full values, so they are equal and opposite.)*
+
+### Common Misconceptions
+
+**"+6 dB makes the sound twice as loud."** A change of 6 dB doubles the *amplitude* (a factor of 2.00), and it
+quadruples the power. Sound seems twice as loud after about +10 dB. Compare Bass = 75 (+6 dB, amplitude times 2)
+with Bass = 100 (+12 dB, amplitude times 4): each additional 6 dB doubles the amplitude again.
+
+**"The bass control only changes the bass."** The shelves are smooth, so they overlap. Set Bass = 100 and Treble = 100
+and probe 1 kHz: the gain is +1.4 dB even though 1 kHz is far from both corners. Real tone controls interact in the
+same way, which is why equalizer settings are judged by the whole curve.
 
 ### Real-World Applications
 
-Understanding frequency response is essential for:
+- **Audio engineering:** mixing and mastering use shelving equalization to shape the tonal balance of a recording.
+- **Telecommunications:** a telephone line passes roughly 300 Hz to 3.4 kHz and cuts the rest to save bandwidth.
+- **Hearing aids:** they boost the frequencies where the wearer's hearing is weakest.
+- **Room acoustics:** equalization compensates for room resonances and loudspeaker response.
 
-- **Audio engineering**: Mixing and mastering music requires precise EQ adjustments
-- **Telecommunications**: Phone systems intentionally limit frequency response to save bandwidth
-- **Hearing aids**: These devices boost specific frequencies to compensate for hearing loss
-- **Room acoustics**: Engineers use EQ to counteract resonances in concert halls and recording studios
+## References
 
-### Connection to Course Concepts
+1. [Equalization (audio)](https://en.wikipedia.org/wiki/Equalization_%28audio%29) - Wikipedia - shelving and peaking filters and how equalizers shape the spectrum
+2. [Tone control circuit](https://en.wikipedia.org/wiki/Tone_control_circuit) - Wikipedia - the bass and treble circuits that this curve approximates
+3. [Decibel](https://en.wikipedia.org/wiki/Decibel) - Wikipedia - definition of the dB for amplitude and power ratios
+4. [Frequency response](https://en.wikipedia.org/wiki/Frequency_response) - Wikipedia - gain versus frequency for a linear system
+5. [Octave (electronics)](https://en.wikipedia.org/wiki/Octave_%28electronics%29) - Wikipedia - frequency ratios and the logarithmic axis
+6. [The Scientist and Engineer's Guide to Digital Signal Processing](https://www.dspguide.com/) - Steven W. Smith - free online textbook with chapters on filters and frequency response
 
-This simulation demonstrates several key signal processing principles you'll encounter throughout this course:
+## Development Notes
 
-- **Frequency domain analysis**: Viewing signals by their frequency content rather than time
-- **Transfer functions**: The mathematical description of how a system modifies signals
-- **Filter design**: Creating systems that selectively modify frequency content
-- **Logarithmic relationships**: Why audio engineers think in octaves and decibels
+The original sketch was generated from the prompt below. The directory name `base-and-treble` is a historical
+spelling and is kept so that existing links keep working.
 
-## Sample Prompt
+<details markdown="1">
+<summary>Prompt history</summary>
 
-!!! prompt
-    Use the microsim generator skill to create simulation of the frequency
-    response of an old classic amplifier with base and treble knobs.
-    
-    - The title is "Frequency Response"
-    - Instead of knobs, use two sliders at the bottom of the canvas,
+Use the microsim generator skill to create simulation of the frequency
+response of an old classic amplifier with base and treble knobs.
+
+- The title is "Frequency Response"
+- Instead of knobs, use two sliders at the bottom of the canvas,
     one for base and one for treble.
-    - The sliders should start out in the middle (default).
-    - The vertical axis has a label of "Gain (dB)" (-15dB to +15dB).
-    - The horizontal axis has the label of "Frequency Hz - Logarithmic Scale" (20 to 20K)
+- The sliders should start out in the middle (default).
+- The vertical axis has a label of "Gain (dB)" (-15dB to +15dB).
+- The horizontal axis has the label of "Frequency Hz - Logarithmic Scale" (20 to 20K)
 
-
-**Explanation:**
-
--   **Sliders Creation:** Two sliders, `bassSlider` and `trebleSlider`, are created in the `setup()` function. They are positioned one below the other in the control area at the bottom of the canvas.
-
--   **Slider Values Normalization:** The values from the sliders are normalized to a range of -1 to 1 to represent the adjustment from minimum to maximum gain.
-
--   **Frequency Response Calculation:** The frequency response is calculated using shelving filter approximations for bass and treble adjustments. The gains are computed based on the slider positions and applied to low and high-frequency ranges.
-
--   **Plotting the Curve:** The frequency response curve is plotted using `beginShape()` and `vertex()`. Frequencies are mapped logarithmically to the x-axis, and gains in decibels are mapped to the y-axis.
-
--   **Axes and Labels:** Axes are drawn to represent 0 dB gain, and labels are added for clarity. The labels for the sliders are positioned above them.
-
-**Note:** This code can be run in the p5.js editor environment with no changes. The canvas size and control regions are set according to the template provided. Adjustments can be made to the EQ parameters to simulate different amplifier characteristics.
+</details>

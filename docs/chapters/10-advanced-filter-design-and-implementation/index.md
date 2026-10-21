@@ -372,3 +372,5 @@ Transformation methods convert proven analog designs to digital equivalents, wit
 Multirate signal processing techniques including filter banks, polyphase filters, and efficient decimation/interpolation structures enable computational savings and sophisticated subband analysis applications. These methods are fundamental to modern compression, communications, and audio processing systems that must process signals efficiently at multiple rates.
 
 The practical implementation considerations discussed prepare you for real-world filter deployment, addressing coefficient quantization, structural choices, and arithmetic precision issues that bridge theoretical designs and working systems. The next chapter builds on these foundations to explore adaptive filters that automatically adjust coefficients based on signal characteristics and performance criteria.
+
+[See Annotated References](./references.md)

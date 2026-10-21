@@ -253,3 +253,5 @@ Spectral analysis faces challenges including spectral leakage caused by finite o
 Time-frequency analysis through techniques such as the short-time Fourier transform extends frequency analysis to non-stationary signals, revealing how spectral content evolves over time. The spectrogram visualization provides invaluable insights for speech processing, music analysis, radar signal processing, and any application involving signals whose frequency content changes. The uncertainty principle establishes fundamental limits on simultaneous time and frequency resolution, governing trade-offs in time-frequency analysis.
 
 Mastering frequency-domain analysis techniques enables efficient signal processing, deep understanding of filter behavior, effective communication system design, and extraction of information from complex real-world signals across diverse engineering and scientific applications.
+
+[See Annotated References](./references.md)

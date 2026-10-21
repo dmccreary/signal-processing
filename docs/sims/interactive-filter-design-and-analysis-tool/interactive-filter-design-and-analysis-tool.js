@@ -1325,7 +1325,7 @@ function drawBars() {
   const r = L.bars;
   plotFrame(r);
   const finiteOut = R.toneOut.filter(v => isFinite(v));
-  const top = finiteOut.some(v => v > 1.15) ? 2 : 1.2;
+  const top = finiteOut.some(v => v > 1.15) ? 2.4 : 1.2;       // headroom for the value labels
   const yMap = v => map(Math.min(v, top), 0, top, r.y1, r.y0);
   yTicks(r, 0, top, top > 1.5 ? 1 : 0.5, yMap, v => v.toFixed(1));
   const gw = (r.x1 - r.x0) / 3;

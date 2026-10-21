@@ -80,7 +80,7 @@ function setup() {
   views.B.canvas = document.createElement('canvas');
 
   describe('A waveform and two spectrograms of the same signal, one computed with a short window and one with a long window, ' +
-    'each with the spectrum of the frame at the time cursor beside it. Cursors measure time and frequency.', LABEL);
+    'each with the spectrum of the frame at the time cursor beside it. Cursors measure time and frequency.');
 }
 
 // ---------------------------------------------------------------------------
@@ -245,6 +245,10 @@ function updateView(view, n) {
 
 function draw() {
   updateCanvasSize();
+  if (canvasWidth !== width) {         // the container changed width without a window resize event
+    resizeCanvas(canvasWidth, canvasHeight);
+    positionControls();
+  }
 
   fill('aliceblue');
   stroke('silver');
@@ -293,17 +297,43 @@ function draw() {
 
 function fmtNum(v, digits) { return String(parseFloat(v.toFixed(digits))); }
 
+// In p5 2.x textWidth() measures tight glyph bounds and ignores spaces, so the widths
+// used to choose the longest caption that fits come from fontWidth().
+function textLength(str) {
+  return typeof fontWidth === 'function' ? fontWidth(String(str)) : textWidth(String(str));
+}
+
 function drawBanner(c) {
   const narrow = canvasWidth < 600;
-  const parts = [];
-  if (c.tones) parts.push(narrow ? 'tones ' + c.toneGap + ' Hz apart' : 'tones at ' + TONE_F + ' and ' + (TONE_F + c.toneGap) + ' Hz (' + c.toneGap + ' Hz apart)');
-  if (c.clicks) parts.push(narrow ? 'clicks ' + fmtNum(1000 * c.clickGap, 0) + ' ms apart' : 'clicks at 500 and ' + fmtNum(500 + 1000 * c.clickGap, 0) + ' ms (' + fmtNum(1000 * c.clickGap, 0) + ' ms apart)');
-  if (c.chirp && !narrow) parts.push('chirp');
-  if (c.noise && !narrow) parts.push('noise');
-  let msg = parts.length ? 'Signal:  ' + parts.join(',  ') : 'Signal: silence. Tick a component below.';
+  // the same description in a long and a compact wording; the longest one that fits is shown
+  const full = [], compact = [];
+  if (c.tones) {
+    full.push('tones at ' + TONE_F + ' and ' + (TONE_F + c.toneGap) + ' Hz (' + c.toneGap + ' Hz apart)');
+    compact.push('tones ' + c.toneGap + ' Hz apart');
+  }
+  if (c.clicks) {
+    full.push('clicks at 500 and ' + fmtNum(1000 * (CLICK_T + c.clickGap), 0) + ' ms (' + fmtNum(1000 * c.clickGap, 0) + ' ms apart)');
+    compact.push('clicks ' + fmtNum(1000 * c.clickGap, 0) + ' ms apart');
+  }
+  if (c.chirp) { full.push('chirp'); compact.push('chirp'); }
+  if (c.noise) { full.push('noise'); compact.push('noise'); }
+  const prefix = 'Signal:  ', room = canvasWidth - 36;
   textSize(narrow ? 12 : 14);
   textStyle(BOLD);
-  if (textWidth(msg) > canvasWidth - 36) msg = parts.slice(0, 2).join(',  ') + (parts.length > 2 ? ',  …' : '');
+  let msg = 'Signal: silence. Tick a component below.';
+  if (compact.length) {
+    const candidates = [full, compact];
+    msg = '';
+    for (const parts of candidates) {
+      const trial = prefix + parts.join(',  ');
+      if (textLength(trial) <= room) { msg = trial; break; }
+    }
+    if (!msg) {                        // nothing fits: keep as many compact items as will fit, then an ellipsis
+      let k = compact.length;
+      while (k > 1 && textLength(prefix + compact.slice(0, k).join(',  ') + ',  \u2026') > room) k--;
+      msg = prefix + compact.slice(0, k).join(',  ') + (k < compact.length ? ',  \u2026' : '');
+    }
+  }
   textStyle(NORMAL);
   stroke('steelblue');
   strokeWeight(1.5);
@@ -318,19 +348,30 @@ function drawBanner(c) {
   textStyle(NORMAL);
 }
 
-function caption(p, str, col, rightText) {
+// Caption above a panel. `titles` and `rights` are lists of wordings, longest first; the first title that
+// fits the panel width and the first right-hand note that fits beside it are drawn.
+function caption(p, titles, col, rights) {
+  titles = [].concat(titles);
+  rights = [].concat(rights || []).filter(Boolean);
+  const narrow = canvasWidth < 600;
   noStroke();
-  textSize(canvasWidth < 600 ? 11 : 13);
-  fill(col);
+  textSize(narrow ? 11 : 13);
   textStyle(BOLD);
+  let str = titles[titles.length - 1];
+  for (const t of titles) { if (textLength(t) <= p.w) { str = t; break; } }
+  const titleW = textLength(str);
+  fill(col);
   textAlign(LEFT, BOTTOM);
   text(str, p.x, p.y - 4);
   textStyle(NORMAL);
-  if (rightText) {
-    fill('black');
-    textSize(canvasWidth < 600 ? 10 : 12);
-    textAlign(RIGHT, BOTTOM);
-    text(rightText, p.x + p.w, p.y - 4);
+  textSize(narrow ? 10 : 12);
+  for (const r of rights) {
+    if (titleW + textLength(r) + 14 <= p.w) {
+      fill('black');
+      textAlign(RIGHT, BOTTOM);
+      text(r, p.x + p.w, p.y - 4);
+      break;
+    }
   }
 }
 
@@ -369,7 +410,7 @@ function drawWaveform(p) {
   strokeWeight(1.5);
   line(timeToX(p, cursorTime), p.y, timeToX(p, cursorTime), p.y + p.h);
   strokeWeight(1);
-  caption(p, canvasWidth < 600 ? 'Waveform x[n]' : 'Waveform x[n], with the samples each window uses at the cursor', 'steelblue', '');
+  caption(p, ['Waveform x[n], with the samples each window uses at the cursor', 'Waveform x[n], with the window samples at the cursor', 'Waveform x[n]'], 'steelblue', '');
 }
 
 function drawInfo(p) {
@@ -458,7 +499,8 @@ function drawSpectrogram(p, view, name, col, c, showTimeTicks) {
   // what the window can and cannot separate, in its own units; the longest wording that fits is used
   const dtMs = 1000 * s.n / FS;
   const bins = fmtNum(c.toneGap / s.df, 1), wins = fmtNum(1000 * c.clickGap / dtMs, 2);
-  const title = name + ':  N = ' + s.n + ',  Δt = ' + fmtNum(dtMs, 0) + ' ms,  Δf = ' + fmtNum(s.df, 1) + ' Hz';
+  const titles = [name + ':  N = ' + s.n + ',  Δt = ' + fmtNum(dtMs, 0) + ' ms,  Δf = ' + fmtNum(s.df, 1) + ' Hz',
+    name + ':  N = ' + s.n + ',  Δt = ' + fmtNum(dtMs, 0) + ' ms', name + ':  N = ' + s.n];
   const options = [];
   if (c.tones && c.clicks) {
     options.push('tones ' + bins + ' bins apart,  clicks ' + wins + ' windows apart');
@@ -469,16 +511,7 @@ function drawSpectrogram(p, view, name, col, c, showTimeTicks) {
   } else if (c.clicks) {
     options.push('clicks ' + wins + ' windows apart');
   }
-  textSize(narrow ? 11 : 13);
-  textStyle(BOLD);
-  const titleW = textWidth(title);
-  textStyle(NORMAL);
-  textSize(narrow ? 10 : 12);
-  let rightText = '';
-  for (const o of options) {
-    if (titleW + textWidth(o) + 14 <= p.w) { rightText = o; break; }
-  }
-  caption(p, title, col, rightText);
+  caption(p, titles, col, options);
 }
 
 // Spectrum of the frame at the time cursor, drawn sideways on the frequency axis of its spectrogram.
@@ -526,7 +559,7 @@ function drawFrameSpectrum(p, view, col, showScale) {
     textAlign(RIGHT, TOP);
     text('0 dB', p.x + p.w, barY + 9);
   }
-  caption(p, narrow ? 'Frame' : 'Spectrum at the cursor', col, '');
+  caption(p, ['Spectrum at the cursor', 'Spectrum at cursor', 'Frame'], col, '');
 }
 
 function drawControlLabels(c) {
@@ -536,9 +569,9 @@ function drawControlLabels(c) {
   textAlign(LEFT, CENTER);
   textSize(narrow ? 12 : 15);
   fill(c.tones ? 'black' : 'gray');
-  text((narrow ? 'Δf: ' : 'Tone spacing: ') + c.toneGap + ' Hz', 10, drawHeight + 53);
+  text((narrow ? 'Tones: ' : 'Tone spacing: ') + c.toneGap + ' Hz', 10, drawHeight + 53);
   fill(c.clicks ? 'black' : 'gray');
-  text((narrow ? 'Δt: ' : 'Click spacing: ') + fmtNum(1000 * c.clickGap, 0) + ' ms', half + 6, drawHeight + 53);
+  text((narrow ? 'Clicks: ' : 'Click spacing: ') + fmtNum(1000 * c.clickGap, 0) + ' ms', half + 6, drawHeight + 53);
   fill('teal');
   text((narrow ? 'A: N = ' : 'Window A:  N = ') + LENGTHS[lengthSliderA.value()], 10, drawHeight + 88);
   fill('purple');
@@ -583,7 +616,7 @@ function positionControls() {
     b.position(xs[i], drawHeight + 8);
     b.style('font-size', narrow ? '12px' : '16px');
   });
-  const lab = narrow ? 78 : 180;
+  const lab = narrow ? 86 : 180;
   toneSlider.position(lab, drawHeight + 42);
   toneSlider.size(half - lab - 8);
   clickSlider.position(half + lab, drawHeight + 42);
@@ -595,6 +628,8 @@ function positionControls() {
   windowSelect.position(narrow ? 42 : 112, drawHeight + 112);
   windowSelect.style('width', (narrow ? half - 62 : 150) + 'px');
   hopSelect.position(narrow ? half + 24 : half + 100, drawHeight + 112);
+  windowSelect.style('font-size', narrow ? '12px' : '');
+  hopSelect.style('font-size', narrow ? '12px' : '');
   hopSelect.style('width', (narrow ? half - 34 : 190) + 'px');
 }
 

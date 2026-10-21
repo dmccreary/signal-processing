@@ -614,3 +614,5 @@ These mathematical tools recur throughout signal processing. Complex exponential
 - Calculus enables continuous-time signal and system analysis
 - Probability theory quantifies uncertainty and noise in signals
 - These mathematical foundations interconnect throughout signal processing applications
+
+[See Annotated References](./references.md)

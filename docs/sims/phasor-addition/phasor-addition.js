@@ -39,7 +39,7 @@ let pauseButton, resetButton, speedSlider, beatCheckbox, f2Slider;
 
 // State
 let t = 0;                     // simulated time in seconds
-let isRunning = true;
+let isRunning = false;                // MicroSims open paused; the learner presses Play
 let ph = DEFAULTS.map(d => ({ on: d.on, A: d.A, phi: d.phi }));
 let f1 = DEFAULT_F1, f2 = DEFAULT_F2, beatMode = false;
 let L = {};                    // layout, recomputed when the width changes
@@ -66,7 +66,7 @@ function createControls() {
     ampSliders[k] = createSlider(0, 2, DEFAULTS[k].A, 0.05);
     phaseSliders[k] = createSlider(-180, 180, DEFAULTS[k].phi, 5);
   }
-  pauseButton = createButton('Pause');
+  pauseButton = createButton('Play');
   pauseButton.mousePressed(togglePause);
   resetButton = createButton('Reset');
   resetButton.mousePressed(resetTime);
@@ -95,12 +95,15 @@ function layoutControls() {
   const gap = narrow ? 6 : 12;
   const right = canvasWidth - (narrow ? 8 : margin);
 
+  // position the checkboxes first: until then their <div> is a full-width block
   for (let k = 0; k < 3; k++) {
     setCheckboxLabel(enableBoxes[k], narrow ? String(k + 1) : 'Phasor ' + (k + 1));
     enableBoxes[k].style('font-size', sz + 'px');
+    enableBoxes[k].position(x0, rowY(k) - 12);
   }
   setCheckboxLabel(beatCheckbox, narrow ? '2 at f<sub>2</sub>' : 'Phasor 2 at f<sub>2</sub>');
   beatCheckbox.style('font-size', sz + 'px');
+  beatCheckbox.position(x0, rowY(4) - 12);
 
   let cbW = 0;
   for (const cb of enableBoxes) cbW = Math.max(cbW, cb.elt.offsetWidth);
@@ -113,7 +116,6 @@ function layoutControls() {
   L.sliderP = L.colP + pW;
   const sWP = Math.max(50, right - L.sliderP);
   for (let k = 0; k < 3; k++) {
-    enableBoxes[k].position(x0, rowY(k) - 12);
     ampSliders[k].position(L.sliderA, rowY(k) - 8);
     ampSliders[k].size(sW);
     phaseSliders[k].position(L.sliderP, rowY(k) - 8);
@@ -132,7 +134,6 @@ function layoutControls() {
   speedSlider.position(L.colF1 + fW, rowY(3) - 8);
   speedSlider.size(Math.max(50, right - L.colF1 - fW));
 
-  beatCheckbox.position(x0, rowY(4) - 12);
   L.colF2 = x0 + beatCheckbox.elt.offsetWidth + gap;
   const f2W = richWidth('f_2 = 2.00 Hz', sz) + 8;
   f2Slider.position(L.colF2 + f2W, rowY(4) - 8);
@@ -416,7 +417,7 @@ function drawPhasorDiagram(range) {
     textStyle(BOLD);
     const lbl = 'y(t)';
     const w = advW(lbl) + 6;
-    const ly = tip[1] >= 0 ? cy + 26 : cy - 26;
+    const ly = tip[1] >= 0 ? cy + 32 : cy - 22;
     const lx = constrain(px, L.dx + w / 2 + 2, L.dx + L.D - w / 2 - 2);
     fill(255, 255, 255, 225);
     rect(lx - w / 2, ly - 9, w, 18, 4);
@@ -569,9 +570,11 @@ function drawLegend(P) {
   items.push({ kind: 'cursor', col: COL_CURSOR, label: 'now', short: 'now' });
   const sz = 14;
   const widthOf = list => list.reduce((w, it) => w + 26 + richWidth(it.label, sz) + 12, 0);
+  const avail = P.r - L.legendX;
   let list = items;
-  if (widthOf(list) > P.r - P.l) list = items.map(it => ({ ...it, label: it.short || it.label }));
-  let x = P.l;
+  if (widthOf(list) > avail) list = items.map(it => ({ ...it, label: it.short || it.label }));
+  if (widthOf(list) > avail) list = list.filter(it => it.kind !== 'cursor');
+  let x = L.legendX;
   const y = L.legendY;
   for (const it of list) {
     const c = it.col;
@@ -783,6 +786,7 @@ function computeLayout() {
     const xR = L.dx + L.D + 24;
     L.plot = { l: xR + 36, r: W - margin, top: 92, bottom: 268 };
     L.legendY = 76;
+    L.legendX = xR;
     L.panel = { x: xR, y: 298, w: W - margin - xR, h: drawHeight - 8 - 298 };
   } else {
     L.titleY = 14;
@@ -792,6 +796,7 @@ function computeLayout() {
     L.D = Math.min(W - 170, 230);
     L.plot = { l: 40, r: W - 8, top: L.dy + L.D + 28, bottom: drawHeight - 28 };
     L.legendY = L.dy + L.D + 13;
+    L.legendX = 10;
     const px = L.dx + L.D + 8;
     L.panel = { x: px, y: L.dy, w: W - 6 - px, h: L.D };
   }

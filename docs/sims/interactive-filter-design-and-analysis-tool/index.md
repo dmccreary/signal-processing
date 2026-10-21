@@ -6,7 +6,7 @@ og:image: /sims/interactive-filter-design-and-analysis-tool/interactive-filter-d
 twitter:image: /sims/interactive-filter-design-and-analysis-tool/interactive-filter-design-and-analysis-tool.png
 social:
    cards: false
-quality_score: 90
+quality_score: 100
 ---
 
 # Interactive Filter Design and Analysis Tool
