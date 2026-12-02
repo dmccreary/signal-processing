@@ -3,6 +3,7 @@
 [![ArXiv](https://img.shields.io/badge/cs.MA-2402.14034-B31C1C?logo=arxiv&logoColor=B31C1C)](https://arxiv.org/abs/2509.08950)
 [![MkDocs](https://img.shields.io/badge/docs-mkdocs-blue)](https://dmccreary.github.io/signal-processing/)
 [![Material for MkDocs](https://img.shields.io/badge/material-mkdocs-teal)](https://squidfunk.github.io/mkdocs-material/)
+[![Zensical](https://img.shields.io/badge/Also%20builds%20with-Zensical-1a1a2e)](https://zensical.org)
 [![GitHub Pages](https://img.shields.io/badge/Hosted%20on-GitHub%20Pages-brightgreen)](https://dmccreary.github.io/signal-processing/)
 [![License: CC BY-NC-SA 4.0](https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by-nc-sa/4.0/)
 
@@ -46,7 +47,8 @@ This repository contains an intelligent textbook on signal processing that serve
    # Using conda (recommended)
    conda create -n mkdocs python=3
    conda activate mkdocs
-   pip install mkdocs "mkdocs-material[imaging]"
+   pip install mkdocs "mkdocs-material[imaging]"   # the established builder
+   pip install zensical                            # the new one
    
    # For social cards on macOS (optional)
    brew install cairo freetype libffi libjpeg libpng zlib
@@ -56,6 +58,7 @@ This repository contains an intelligent textbook on signal processing that serve
 3. **Run the development server**
    ```bash
    mkdocs serve
+   # or: zensical serve
    ```
    
 4. **Open your browser to** `http://localhost:8000`
@@ -109,6 +112,7 @@ This project demonstrates how AI can transform education by:
 
 - **[MkDocs](https://www.mkdocs.org/)** - Static site generator
 - **[Material for MkDocs](https://squidfunk.github.io/mkdocs-material/)** - Modern theme with social cards
+- **[Zensical](https://zensical.org)** - Rust-based successor to MkDocs, built by the same Material for MkDocs team, which this project also builds with
 - **[P5.js](https://p5js.org/)** - Interactive visualizations and simulations
 - **[Schemadraw](https://cdelker.bitbucket.io/SchemDraw/)** - Circuit diagram generation
 - **[MathJax](https://www.mathjax.org/)** - Mathematical equation rendering
@@ -163,6 +167,7 @@ This work is licensed under a [Creative Commons Attribution-NonCommercial-ShareA
 - **P5.js Team** - For the incredible creative coding framework that powers our interactive simulations
 - **MkDocs Community** - For the excellent documentation platform
 - **Material for MkDocs** - For the beautiful and functional theme
+- **[Zensical](https://zensical.org)** - the Rust-based successor to MkDocs, built by the Material for MkDocs team, which this project also builds with
 
 ### Special Recognition
 We extend our gratitude to the broader signal processing education community, open source contributors, and the researchers advancing AI-enhanced learning methodologies.
