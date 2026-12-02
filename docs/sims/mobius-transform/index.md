@@ -1,9 +1,9 @@
 ---
 title: Möbius Transform
 description: Drag the coefficients of w = (Az + B)/(Cz + D), draw in the z-plane and watch lines and circles map, including the bilinear transform used for IIR filters.
-image: /sims/mobius-transform/mobius-transform.png
-og:image: /sims/mobius-transform/mobius-transform.png
-twitter:image: /sims/mobius-transform/mobius-transform.png
+image: sims/mobius-transform/mobius-transform.png
+og:image: sims/mobius-transform/mobius-transform.png
+twitter:image: sims/mobius-transform/mobius-transform.png
 social:
    cards: false
 quality_score: 100

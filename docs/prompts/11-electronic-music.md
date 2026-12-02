@@ -1,6 +1,6 @@
 # Signal Processing in Electronic Music
 
-<iframe src="../../sims/synth-timeline/main.html" width="700px" height="1302px"></iframe>
+<iframe src="../sims/synth-timeline/main.html" width="700px" height="1302px"></iframe>
 
 
 !!! prompt

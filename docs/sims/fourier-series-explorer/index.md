@@ -1,9 +1,9 @@
 ---
 title: Fourier Series Explorer
 description: Build square, triangle, sawtooth, pulse and hand-drawn waveforms from their first N harmonics; read each harmonic's amplitude, phase and the Gibbs overshoot.
-image: /sims/fourier-series-explorer/fourier-series-explorer.png
-og:image: /sims/fourier-series-explorer/fourier-series-explorer.png
-twitter:image: /sims/fourier-series-explorer/fourier-series-explorer.png
+image: sims/fourier-series-explorer/fourier-series-explorer.png
+og:image: sims/fourier-series-explorer/fourier-series-explorer.png
+twitter:image: sims/fourier-series-explorer/fourier-series-explorer.png
 social:
    cards: false
 quality_score: 100

@@ -1,9 +1,9 @@
 ---
 title: Signal Operations - Shift, Scale and Reverse
 description: Transform elementary signals by time shifting, time scaling and time reversal, and track which points of x(t) map to which points of y(t).
-image: /sims/signal-operations/signal-operations.png
-og:image: /sims/signal-operations/signal-operations.png
-twitter:image: /sims/signal-operations/signal-operations.png
+image: sims/signal-operations/signal-operations.png
+og:image: sims/signal-operations/signal-operations.png
+twitter:image: sims/signal-operations/signal-operations.png
 social:
    cards: false
 quality_score: 95

@@ -1,9 +1,9 @@
 ---
 title: Five Levels of Intelligent Textbooks
 description: Hover over, tap or press 1 to 5 on a stair-step diagram to compare the five levels of intelligent textbooks, from static (Level 1) to autonomous AI (Level 5).
-image: /sims/book-levels/book-levels.png
-og:image: /sims/book-levels/book-levels.png
-twitter:image: /sims/book-levels/book-levels.png
+image: sims/book-levels/book-levels.png
+og:image: sims/book-levels/book-levels.png
+twitter:image: sims/book-levels/book-levels.png
 social:
    cards: false
 quality_score: 100

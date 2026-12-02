@@ -1,9 +1,9 @@
 ---
 title: RC Low-Pass Filter Bode Plot
 description: Set R and C of an RC low-pass filter and watch its Bode plot, with the corner frequency fc = 1/(2πRC), the -3 dB and -45° points, and the -20 dB/decade roll-off.
-image: /sims/rc-lowpass-filter/rc-lowpass-filter.png
-og:image: /sims/rc-lowpass-filter/rc-lowpass-filter.png
-twitter:image: /sims/rc-lowpass-filter/rc-lowpass-filter.png
+image: sims/rc-lowpass-filter/rc-lowpass-filter.png
+og:image: sims/rc-lowpass-filter/rc-lowpass-filter.png
+twitter:image: sims/rc-lowpass-filter/rc-lowpass-filter.png
 social:
    cards: false
 quality_score: 100

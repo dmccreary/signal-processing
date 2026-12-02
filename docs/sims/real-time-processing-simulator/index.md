@@ -1,9 +1,9 @@
 ---
 title: Real-Time Processing Simulator
 description: Explore block size, latency, processor load and deadlines in a double-buffered real-time FIR filter running on an MCU, Cortex-M4, DSP or FPGA.
-image: /sims/real-time-processing-simulator/real-time-processing-simulator.png
-og:image: /sims/real-time-processing-simulator/real-time-processing-simulator.png
-twitter:image: /sims/real-time-processing-simulator/real-time-processing-simulator.png
+image: sims/real-time-processing-simulator/real-time-processing-simulator.png
+og:image: sims/real-time-processing-simulator/real-time-processing-simulator.png
+twitter:image: sims/real-time-processing-simulator/real-time-processing-simulator.png
 social:
    cards: false
 quality_score: 100

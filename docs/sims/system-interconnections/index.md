@@ -1,9 +1,9 @@
 ---
 title: System Interconnections - Series, Parallel, Feedback
 description: Connect gain, low-pass and delay blocks in series, parallel, negative feedback or feedforward and see the overall H(z), its poles, stability and responses.
-image: /sims/system-interconnections/system-interconnections.png
-og:image: /sims/system-interconnections/system-interconnections.png
-twitter:image: /sims/system-interconnections/system-interconnections.png
+image: sims/system-interconnections/system-interconnections.png
+og:image: sims/system-interconnections/system-interconnections.png
+twitter:image: sims/system-interconnections/system-interconnections.png
 social:
    cards: false
 quality_score: 100

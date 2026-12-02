@@ -1,9 +1,9 @@
 ---
 title: Interactive Pole-Zero Analysis Tool
 description: Place poles and zeros on the z-plane and watch the magnitude response, phase response, impulse response, step response and stability verdict of the discrete-time system update.
-image: /sims/interactive-pole-zero-analysis-tool/interactive-pole-zero-analysis-tool.png
-og:image: /sims/interactive-pole-zero-analysis-tool/interactive-pole-zero-analysis-tool.png
-twitter:image: /sims/interactive-pole-zero-analysis-tool/interactive-pole-zero-analysis-tool.png
+image: sims/interactive-pole-zero-analysis-tool/interactive-pole-zero-analysis-tool.png
+og:image: sims/interactive-pole-zero-analysis-tool/interactive-pole-zero-analysis-tool.png
+twitter:image: sims/interactive-pole-zero-analysis-tool/interactive-pole-zero-analysis-tool.png
 social:
    cards: false
 quality_score: 100

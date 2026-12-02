@@ -1,9 +1,9 @@
 ---
 title: FFT Butterfly
 description: Step through the input reordering of a radix-2 FFT, splitting every group into even and odd samples until they sit in bit-reversed order.
-image: /sims/fft-butterfly/fft-butterfly.png
-og:image: /sims/fft-butterfly/fft-butterfly.png
-twitter:image: /sims/fft-butterfly/fft-butterfly.png
+image: sims/fft-butterfly/fft-butterfly.png
+og:image: sims/fft-butterfly/fft-butterfly.png
+twitter:image: sims/fft-butterfly/fft-butterfly.png
 social:
    cards: false
 quality_score: 100

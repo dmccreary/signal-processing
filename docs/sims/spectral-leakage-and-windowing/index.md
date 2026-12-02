@@ -1,9 +1,9 @@
 ---
 title: Spectral Leakage and Windowing
 description: Move a tone between DFT bin centres to see spectral leakage, then compare how rectangular, Hamming, Hanning, Blackman and Kaiser windows trade main-lobe width against side-lobe level.
-image: /sims/spectral-leakage-and-windowing/spectral-leakage-and-windowing.png
-og:image: /sims/spectral-leakage-and-windowing/spectral-leakage-and-windowing.png
-twitter:image: /sims/spectral-leakage-and-windowing/spectral-leakage-and-windowing.png
+image: sims/spectral-leakage-and-windowing/spectral-leakage-and-windowing.png
+og:image: sims/spectral-leakage-and-windowing/spectral-leakage-and-windowing.png
+twitter:image: sims/spectral-leakage-and-windowing/spectral-leakage-and-windowing.png
 social:
    cards: false
 quality_score: 100

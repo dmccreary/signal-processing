@@ -1,9 +1,9 @@
 ---
 title: Signal Type Explorer
 description: Compare continuous-time and discrete-time views of four basic signals and see how amplitude, frequency, phase, shift and scale affect energy, power and RMS.
-image: /sims/signal-type-explorer/signal-type-explorer.png
-og:image: /sims/signal-type-explorer/signal-type-explorer.png
-twitter:image: /sims/signal-type-explorer/signal-type-explorer.png
+image: sims/signal-type-explorer/signal-type-explorer.png
+og:image: sims/signal-type-explorer/signal-type-explorer.png
+twitter:image: sims/signal-type-explorer/signal-type-explorer.png
 social:
    cards: false
 quality_score: 100

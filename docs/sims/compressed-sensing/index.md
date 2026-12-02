@@ -1,9 +1,9 @@
 ---
 title: Compressed Sensing
 description: Recover a sparse spectrum of k tones from m random time samples with orthogonal matching pursuit, and compare it with the minimum-energy solution and uniform sampling.
-image: /sims/compressed-sensing/compressed-sensing.png
-og:image: /sims/compressed-sensing/compressed-sensing.png
-twitter:image: /sims/compressed-sensing/compressed-sensing.png
+image: sims/compressed-sensing/compressed-sensing.png
+og:image: sims/compressed-sensing/compressed-sensing.png
+twitter:image: sims/compressed-sensing/compressed-sensing.png
 social:
    cards: false
 quality_score: 100

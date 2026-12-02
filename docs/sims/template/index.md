@@ -1,9 +1,9 @@
 ---
 title: TITLE
 description: Plot a sinusoid x(t) = A sin(2πt/T + φ), adjust its amplitude, period and phase, and hear it as a tone at f = 1/T.
-image: /sims/SIM_NAME/SIM_NAME.png
-og:image: /sims/SIM_NAME/SIM_NAME.png
-twitter:image: /sims/SIM_NAME/SIM_NAME.png
+image: sims/SIM_NAME/SIM_NAME.png
+og:image: sims/SIM_NAME/SIM_NAME.png
+twitter:image: sims/SIM_NAME/SIM_NAME.png
 social:
    cards: false
 quality_score: 100

@@ -1,9 +1,9 @@
 ---
 title: Euler's Formula Explorer
 description: Watch the point e^(iθ) travel around the unit circle while its real and imaginary parts trace the cosine and sine waves, with live numeric read-outs.
-image: /sims/euler-formula-explorer/euler-formula-explorer.png
-og:image: /sims/euler-formula-explorer/euler-formula-explorer.png
-twitter:image: /sims/euler-formula-explorer/euler-formula-explorer.png
+image: sims/euler-formula-explorer/euler-formula-explorer.png
+og:image: sims/euler-formula-explorer/euler-formula-explorer.png
+twitter:image: sims/euler-formula-explorer/euler-formula-explorer.png
 social:
    cards: false
 quality_score: 95

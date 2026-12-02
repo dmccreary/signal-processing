@@ -1,9 +1,9 @@
 ---
 title: Signal Processing Timeline
 description: Pan and zoom a timeline of 50 milestones in the history of electronic signal processing, from the telegraph in 1837 to cloud-based processing in 2022.
-image: /sims/timeline-viewer/timeline-viewer.png
-og:image: /sims/timeline-viewer/timeline-viewer.png
-twitter:image: /sims/timeline-viewer/timeline-viewer.png
+image: sims/timeline-viewer/timeline-viewer.png
+og:image: sims/timeline-viewer/timeline-viewer.png
+twitter:image: sims/timeline-viewer/timeline-viewer.png
 social:
    cards: false
 quality_score: 100

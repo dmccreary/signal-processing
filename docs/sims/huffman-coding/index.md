@@ -1,9 +1,9 @@
 ---
 title: Huffman Coding
 description: Build a Huffman tree one merge at a time, read off the prefix-free code, and compare the average code length L with the entropy H and a fixed-length code.
-image: /sims/huffman-coding/huffman-coding.png
-og:image: /sims/huffman-coding/huffman-coding.png
-twitter:image: /sims/huffman-coding/huffman-coding.png
+image: sims/huffman-coding/huffman-coding.png
+og:image: sims/huffman-coding/huffman-coding.png
+twitter:image: sims/huffman-coding/huffman-coding.png
 social:
    cards: false
 quality_score: 100

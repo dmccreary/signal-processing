@@ -1,9 +1,9 @@
 ---
 title: Citation Graph for FFT on Microcontrollers
 description: Explore a 15-paper citation graph of FFT research on microcontrollers. Filter by research area and citation count, then compare three layouts.
-image: /sims/citation-graph/citation-graph.png
-og:image: /sims/citation-graph/citation-graph.png
-twitter:image: /sims/citation-graph/citation-graph.png
+image: sims/citation-graph/citation-graph.png
+og:image: sims/citation-graph/citation-graph.png
+twitter:image: sims/citation-graph/citation-graph.png
 social:
    cards: false
 quality_score: 100

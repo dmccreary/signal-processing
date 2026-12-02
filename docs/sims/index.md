@@ -1,8 +1,10 @@
 ---
 title: List of MicroSims for Signal Processing
 description: Interactive microsimulations to help students learn signal processing concepts
-image: /sims/fft-basic/fft-basic.png
-og:image: /sims/fft-basic/fft-basic.png
+image: sims/fft-basic/fft-basic.png
+og:image: sims/fft-basic/fft-basic.png
+social:
+  cards: false
 hide:
   - toc
 ---

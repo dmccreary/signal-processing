@@ -1,9 +1,9 @@
 ---
 title: Convolution
 description: A blue square slides across a red triangle while a purple gauge shows the area of overlap, the introductory picture of convolution.
-image: /sims/convolution/convolution.png
-og:image: /sims/convolution/convolution.png
-twitter:image: /sims/convolution/convolution.png
+image: sims/convolution/convolution.png
+og:image: sims/convolution/convolution.png
+twitter:image: sims/convolution/convolution.png
 social:
    cards: false
 quality_score: 100

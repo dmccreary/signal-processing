@@ -1,9 +1,9 @@
 ---
 title: Filter Bank and Polyphase Explorer
 description: Split a signal into M subbands with a cosine-modulated filter bank, measure the reconstruction error, and see why polyphase decimation is M times cheaper.
-image: /sims/filter-bank-explorer/filter-bank-explorer.png
-og:image: /sims/filter-bank-explorer/filter-bank-explorer.png
-twitter:image: /sims/filter-bank-explorer/filter-bank-explorer.png
+image: sims/filter-bank-explorer/filter-bank-explorer.png
+og:image: sims/filter-bank-explorer/filter-bank-explorer.png
+twitter:image: sims/filter-bank-explorer/filter-bank-explorer.png
 social:
    cards: false
 quality_score: 100

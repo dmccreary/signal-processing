@@ -1,7 +1,9 @@
 ---
 title: Signal Processing with AI
 description: A college-level course in signal processing with extensive interactive MicroSims.
-image: /img/cover.png
+image: img/cover.png
+social:
+    cards: false
 hide:
     toc
 ---

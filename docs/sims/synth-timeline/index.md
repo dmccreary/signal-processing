@@ -1,9 +1,9 @@
 ---
 title: Synth Timeline
 description: A scrollable timeline of ten landmark synthesizers, from the 1920 Theremin to the 1987 Roland D-50, in three color-coded categories.
-image: /sims/synth-timeline/synth-timeline.png
-og:image: /sims/synth-timeline/synth-timeline.png
-twitter:image: /sims/synth-timeline/synth-timeline.png
+image: sims/synth-timeline/synth-timeline.png
+og:image: sims/synth-timeline/synth-timeline.png
+twitter:image: sims/synth-timeline/synth-timeline.png
 social:
    cards: false
 quality_score: 100

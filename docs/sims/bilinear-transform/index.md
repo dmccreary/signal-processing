@@ -1,9 +1,9 @@
 ---
 title: Bilinear Transform and Frequency Warping
 description: Compare the bilinear transform and impulse invariance - frequency warping, prewarping, aliasing near Nyquist and how s-plane poles map into the z-plane.
-image: /sims/bilinear-transform/bilinear-transform.png
-og:image: /sims/bilinear-transform/bilinear-transform.png
-twitter:image: /sims/bilinear-transform/bilinear-transform.png
+image: sims/bilinear-transform/bilinear-transform.png
+og:image: sims/bilinear-transform/bilinear-transform.png
+twitter:image: sims/bilinear-transform/bilinear-transform.png
 social:
    cards: false
 quality_score: 100

@@ -1,9 +1,9 @@
 ---
 title: The Information Revolutionary - Claude Shannon's Digital Gamble
 description: A graphic-novel story of how Claude Shannon made contributions to the field of signal processing.
-image: /stories/shannon/cover.jpg
-og:image: /stories/shannon/cover.jpg
-twitter:image: /stories/shannon/cover.jpg
+image: stories/shannon/cover.jpg
+og:image: stories/shannon/cover.jpg
+twitter:image: stories/shannon/cover.jpg
 social:
    cards: false
 ---

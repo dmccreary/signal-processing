@@ -1,9 +1,9 @@
 ---
 title: FFT with Multiple Frequency Components
 description: Three sine-wave oscillators are added together - the combined waveform in the time domain and its FFT spectrum with one labelled peak per component.
-image: /sims/fft-3-osc/fft-3-osc.png
-og:image: /sims/fft-3-osc/fft-3-osc.png
-twitter:image: /sims/fft-3-osc/fft-3-osc.png
+image: sims/fft-3-osc/fft-3-osc.png
+og:image: sims/fft-3-osc/fft-3-osc.png
+twitter:image: sims/fft-3-osc/fft-3-osc.png
 social:
    cards: false
 quality_score: 100

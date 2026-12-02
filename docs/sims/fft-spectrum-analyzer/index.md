@@ -1,9 +1,9 @@
 ---
 title: FFT Spectrum Analyzer
 description: Analyze test signals or the microphone with a radix-2 FFT, choosing FFT size, window and a magnitude, dB or phase display, with peak markers and a spectrogram.
-image: /sims/fft-spectrum-analyzer/fft-spectrum-analyzer.png
-og:image: /sims/fft-spectrum-analyzer/fft-spectrum-analyzer.png
-twitter:image: /sims/fft-spectrum-analyzer/fft-spectrum-analyzer.png
+image: sims/fft-spectrum-analyzer/fft-spectrum-analyzer.png
+og:image: sims/fft-spectrum-analyzer/fft-spectrum-analyzer.png
+twitter:image: sims/fft-spectrum-analyzer/fft-spectrum-analyzer.png
 social:
    cards: false
 quality_score: 100

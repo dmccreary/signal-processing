@@ -1,9 +1,9 @@
 ---
 title: Phase Spectrum - What the Magnitude Hides
 description: Same magnitude spectrum, different phases, different waveforms. Explore harmonic phases, the linear phase of a time shift, and the magnitude/phase swap experiment.
-image: /sims/phase-spectrum/phase-spectrum.png
-og:image: /sims/phase-spectrum/phase-spectrum.png
-twitter:image: /sims/phase-spectrum/phase-spectrum.png
+image: sims/phase-spectrum/phase-spectrum.png
+og:image: sims/phase-spectrum/phase-spectrum.png
+twitter:image: sims/phase-spectrum/phase-spectrum.png
 social:
    cards: false
 quality_score: 100

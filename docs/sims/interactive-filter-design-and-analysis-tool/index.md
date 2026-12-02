@@ -1,9 +1,9 @@
 ---
 title: Interactive Filter Design and Analysis Tool
 description: Design low-pass, high-pass, band-pass, band-stop, notch, comb and all-pass filters as IIR or FIR and see their responses, poles, stability and effect on three tones.
-image: /sims/interactive-filter-design-and-analysis-tool/interactive-filter-design-and-analysis-tool.png
-og:image: /sims/interactive-filter-design-and-analysis-tool/interactive-filter-design-and-analysis-tool.png
-twitter:image: /sims/interactive-filter-design-and-analysis-tool/interactive-filter-design-and-analysis-tool.png
+image: sims/interactive-filter-design-and-analysis-tool/interactive-filter-design-and-analysis-tool.png
+og:image: sims/interactive-filter-design-and-analysis-tool/interactive-filter-design-and-analysis-tool.png
+twitter:image: sims/interactive-filter-design-and-analysis-tool/interactive-filter-design-and-analysis-tool.png
 social:
    cards: false
 quality_score: 100

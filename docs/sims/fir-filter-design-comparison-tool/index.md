@@ -1,9 +1,9 @@
 ---
 title: FIR Filter Design Comparison Tool
 description: Compare two linear-phase FIR designs (window method, frequency sampling or Parks-McClellan) for the same specification, with measured ripple, attenuation and transition width.
-image: /sims/fir-filter-design-comparison-tool/fir-filter-design-comparison-tool.png
-og:image: /sims/fir-filter-design-comparison-tool/fir-filter-design-comparison-tool.png
-twitter:image: /sims/fir-filter-design-comparison-tool/fir-filter-design-comparison-tool.png
+image: sims/fir-filter-design-comparison-tool/fir-filter-design-comparison-tool.png
+og:image: sims/fir-filter-design-comparison-tool/fir-filter-design-comparison-tool.png
+twitter:image: sims/fir-filter-design-comparison-tool/fir-filter-design-comparison-tool.png
 social:
    cards: false
 quality_score: 100

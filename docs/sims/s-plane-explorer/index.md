@@ -1,9 +1,9 @@
 ---
 title: s-Plane Explorer
 description: Drag poles and zeros in the s-plane and watch the frequency response along the jω axis, the step response, the ROC, stability, and the z = e^(sT) map.
-image: /sims/s-plane-explorer/s-plane-explorer.png
-og:image: /sims/s-plane-explorer/s-plane-explorer.png
-twitter:image: /sims/s-plane-explorer/s-plane-explorer.png
+image: sims/s-plane-explorer/s-plane-explorer.png
+og:image: sims/s-plane-explorer/s-plane-explorer.png
+twitter:image: sims/s-plane-explorer/s-plane-explorer.png
 social:
    cards: false
 quality_score: 100

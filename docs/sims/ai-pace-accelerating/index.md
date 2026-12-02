@@ -1,9 +1,9 @@
 ---
 title: The Accelerating Pace of AI
 description: A timeline of 23 AI milestones from 1956 to 2025 with a slider that bends the time axis so you can see how milestones cluster in recent years.
-image: /sims/ai-pace-accelerating/ai-pace-accelerating.png
-og:image: /sims/ai-pace-accelerating/ai-pace-accelerating.png
-twitter:image: /sims/ai-pace-accelerating/ai-pace-accelerating.png
+image: sims/ai-pace-accelerating/ai-pace-accelerating.png
+og:image: sims/ai-pace-accelerating/ai-pace-accelerating.png
+twitter:image: sims/ai-pace-accelerating/ai-pace-accelerating.png
 social:
    cards: false
 quality_score: 100

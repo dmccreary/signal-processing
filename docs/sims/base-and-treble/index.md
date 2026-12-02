@@ -1,9 +1,9 @@
 ---
 title: Bass and Treble Amplifier Controls
 description: Frequency response of an amplifier's bass and treble controls, drawn as gain in dB against log frequency, with two sliders and a mouse probe that reads the gain.
-image: /sims/base-and-treble/base-and-treble.png
-og:image: /sims/base-and-treble/base-and-treble.png
-twitter:image: /sims/base-and-treble/base-and-treble.png
+image: sims/base-and-treble/base-and-treble.png
+og:image: sims/base-and-treble/base-and-treble.png
+twitter:image: sims/base-and-treble/base-and-treble.png
 social:
    cards: false
 quality_score: 100

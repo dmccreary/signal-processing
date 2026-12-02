@@ -1,9 +1,9 @@
 ---
 title: System Property Explorer
 description: Run linearity, time-invariance, causality and BIBO stability tests on eight example systems and see which properties each system has, and why.
-image: /sims/system-property-explorer/system-property-explorer.png
-og:image: /sims/system-property-explorer/system-property-explorer.png
-twitter:image: /sims/system-property-explorer/system-property-explorer.png
+image: sims/system-property-explorer/system-property-explorer.png
+og:image: sims/system-property-explorer/system-property-explorer.png
+twitter:image: sims/system-property-explorer/system-property-explorer.png
 social:
    cards: false
 quality_score: 100

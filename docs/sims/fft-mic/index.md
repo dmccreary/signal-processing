@@ -1,9 +1,9 @@
 ---
 title: Microphone Frequency Visualization with FFT
 description: A real-time spectrum analyzer for your microphone. An FFT turns live sound into colored frequency bars with a decibel scale and a peak-frequency read-out.
-image: /sims/fft-mic/fft-mic.png
-og:image: /sims/fft-mic/fft-mic.png
-twitter:image: /sims/fft-mic/fft-mic.png
+image: sims/fft-mic/fft-mic.png
+og:image: sims/fft-mic/fft-mic.png
+twitter:image: sims/fft-mic/fft-mic.png
 social:
    cards: false
 quality_score: 100

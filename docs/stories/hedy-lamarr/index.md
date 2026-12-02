@@ -1,9 +1,9 @@
 ---
 title: Frequency Hopping - The Untold Story of Hedy Lamarr, Engineer and Hollywood Star
 description: A graphic-novel story of how Engineer and Hollywood Star Hedy Lamarr made contributions to the field of signal processing.
-image: /stories/hedy-lamarr/cover.jpg
-og:image: /stories/hedy-lamarr/cover.jpg
-twitter:image: /stories/hedy-lamarr/cover.jpg
+image: stories/hedy-lamarr/cover.jpg
+og:image: stories/hedy-lamarr/cover.jpg
+twitter:image: stories/hedy-lamarr/cover.jpg
 social:
    cards: false
 ---

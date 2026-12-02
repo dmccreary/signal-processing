@@ -180,6 +180,6 @@ Test your understanding of Laplace and Z-transforms, pole-zero analysis, wavelet
 
     **Concept Tested:** Wavelet Transform
 
-    **See:** [Applications and Extensions](index.md#applications-and-extensions)
+    **See:** [Applications and Extensions](index.md#applications-of-wavelet-transforms)
 
 ---

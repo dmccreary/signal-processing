@@ -1,9 +1,9 @@
 ---
 title: Phasor Addition
 description: Add up to three sinusoids by adding their rotating phasors head to tail, read the resultant amplitude and phase, and see beats when one frequency differs.
-image: /sims/phasor-addition/phasor-addition.png
-og:image: /sims/phasor-addition/phasor-addition.png
-twitter:image: /sims/phasor-addition/phasor-addition.png
+image: sims/phasor-addition/phasor-addition.png
+og:image: sims/phasor-addition/phasor-addition.png
+twitter:image: sims/phasor-addition/phasor-addition.png
 social:
    cards: false
 quality_score: 100

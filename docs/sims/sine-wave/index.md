@@ -1,9 +1,9 @@
 ---
 title: Sine Wave
 description: Plot y(t) = A sin(2πt/T + φ) and use three sliders to see how amplitude, period and phase change a sine wave, with frequency and time-shift read-outs.
-image: /sims/sine-wave/sine-wave.png
-og:image: /sims/sine-wave/sine-wave.png
-twitter:image: /sims/sine-wave/sine-wave.png
+image: sims/sine-wave/sine-wave.png
+og:image: sims/sine-wave/sine-wave.png
+twitter:image: sims/sine-wave/sine-wave.png
 social:
    cards: false
 quality_score: 90

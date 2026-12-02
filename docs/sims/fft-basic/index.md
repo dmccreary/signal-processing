@@ -1,9 +1,9 @@
 ---
 title: Basic FFT MicroSim
 description: A sine-wave generator with its live FFT - the waveform in the time domain on top and its magnitude spectrum below, with frequency and amplitude sliders.
-image: /sims/fft-basic/fft-basic.png
-og:image: /sims/fft-basic/fft-basic.png
-twitter:image: /sims/fft-basic/fft-basic.png
+image: sims/fft-basic/fft-basic.png
+og:image: sims/fft-basic/fft-basic.png
+twitter:image: sims/fft-basic/fft-basic.png
 social:
    cards: false
 quality_score: 95

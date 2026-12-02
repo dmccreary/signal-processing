@@ -1,9 +1,9 @@
 ---
 title: A Convolutional Layer Is a Learned FIR Filter
 description: Train a tiny 1-D convolutional network in the browser and watch its kernels become band-pass FIR filters tuned to the tones it must tell apart.
-image: /sims/conv-layer-as-filter/conv-layer-as-filter.png
-og:image: /sims/conv-layer-as-filter/conv-layer-as-filter.png
-twitter:image: /sims/conv-layer-as-filter/conv-layer-as-filter.png
+image: sims/conv-layer-as-filter/conv-layer-as-filter.png
+og:image: sims/conv-layer-as-filter/conv-layer-as-filter.png
+twitter:image: sims/conv-layer-as-filter/conv-layer-as-filter.png
 social:
    cards: false
 quality_score: 100

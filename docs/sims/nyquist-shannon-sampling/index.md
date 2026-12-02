@@ -1,9 +1,9 @@
 ---
 title: Nyquist-Shannon Sampling
 description: Sample a 5 Hz sine wave at 1 to 50 Hz and compare ideal sinc and straight-line reconstructions to see the Nyquist rate and aliasing at work.
-image: /sims/nyquist-shannon-sampling/nyquist-shannon-sampling.png
-og:image: /sims/nyquist-shannon-sampling/nyquist-shannon-sampling.png
-twitter:image: /sims/nyquist-shannon-sampling/nyquist-shannon-sampling.png
+image: sims/nyquist-shannon-sampling/nyquist-shannon-sampling.png
+og:image: sims/nyquist-shannon-sampling/nyquist-shannon-sampling.png
+twitter:image: sims/nyquist-shannon-sampling/nyquist-shannon-sampling.png
 social:
    cards: false
 quality_score: 100

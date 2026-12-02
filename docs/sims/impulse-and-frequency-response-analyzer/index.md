@@ -1,9 +1,9 @@
 ---
 title: Impulse and Frequency Response Analyzer
 description: See the impulse response, step response, magnitude response and phase response of five LTI systems side by side, with linked cursors and sliders for cutoff frequency, filter order and damping ratio.
-image: /sims/impulse-and-frequency-response-analyzer/impulse-and-frequency-response-analyzer.png
-og:image: /sims/impulse-and-frequency-response-analyzer/impulse-and-frequency-response-analyzer.png
-twitter:image: /sims/impulse-and-frequency-response-analyzer/impulse-and-frequency-response-analyzer.png
+image: sims/impulse-and-frequency-response-analyzer/impulse-and-frequency-response-analyzer.png
+og:image: sims/impulse-and-frequency-response-analyzer/impulse-and-frequency-response-analyzer.png
+twitter:image: sims/impulse-and-frequency-response-analyzer/impulse-and-frequency-response-analyzer.png
 social:
    cards: false
 quality_score: 100

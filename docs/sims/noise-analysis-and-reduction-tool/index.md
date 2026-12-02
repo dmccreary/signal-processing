@@ -1,9 +1,9 @@
 ---
 title: Noise Analysis and Reduction Tool
 description: Generate white, pink, brown, band-limited and impulsive noise, measure its histogram, autocorrelation and Welch PSD, and see SNR improve with averaging and filtering.
-image: /sims/noise-analysis-and-reduction-tool/noise-analysis-and-reduction-tool.png
-og:image: /sims/noise-analysis-and-reduction-tool/noise-analysis-and-reduction-tool.png
-twitter:image: /sims/noise-analysis-and-reduction-tool/noise-analysis-and-reduction-tool.png
+image: sims/noise-analysis-and-reduction-tool/noise-analysis-and-reduction-tool.png
+og:image: sims/noise-analysis-and-reduction-tool/noise-analysis-and-reduction-tool.png
+twitter:image: sims/noise-analysis-and-reduction-tool/noise-analysis-and-reduction-tool.png
 social:
    cards: false
 quality_score: 100

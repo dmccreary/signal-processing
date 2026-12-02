@@ -1,9 +1,9 @@
 ---
 title: Interactive Spectrogram Parameter Explorer
 description: Compare two spectrograms of one signal or your microphone, each with its own window length, overlap, window, zero padding, dB floor and color map.
-image: /sims/interactive-spectrogram-parameter-explorer/interactive-spectrogram-parameter-explorer.png
-og:image: /sims/interactive-spectrogram-parameter-explorer/interactive-spectrogram-parameter-explorer.png
-twitter:image: /sims/interactive-spectrogram-parameter-explorer/interactive-spectrogram-parameter-explorer.png
+image: sims/interactive-spectrogram-parameter-explorer/interactive-spectrogram-parameter-explorer.png
+og:image: sims/interactive-spectrogram-parameter-explorer/interactive-spectrogram-parameter-explorer.png
+twitter:image: sims/interactive-spectrogram-parameter-explorer/interactive-spectrogram-parameter-explorer.png
 social:
    cards: false
 quality_score: 100

@@ -1,9 +1,9 @@
 ---
 title: DCT Basis Explorer
 description: Explore the 8-point DCT-II basis functions and the 64 basis images of the 8x8 DCT, and see why energy compaction makes the DCT the core of JPEG.
-image: /sims/dct-basis-explorer/dct-basis-explorer.png
-og:image: /sims/dct-basis-explorer/dct-basis-explorer.png
-twitter:image: /sims/dct-basis-explorer/dct-basis-explorer.png
+image: sims/dct-basis-explorer/dct-basis-explorer.png
+og:image: sims/dct-basis-explorer/dct-basis-explorer.png
+twitter:image: sims/dct-basis-explorer/dct-basis-explorer.png
 social:
    cards: false
 quality_score: 100

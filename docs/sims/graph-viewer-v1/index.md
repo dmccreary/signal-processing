@@ -1,9 +1,9 @@
 ---
 title: Learning Graph Viewer V1
 description: Superseded first version of the learning graph viewer, with Math Foundations nodes pinned left and Applications and AI nodes pinned right.
-image: /sims/graph-viewer-v1/graph-viewer-v1.png
-og:image: /sims/graph-viewer-v1/graph-viewer-v1.png
-twitter:image: /sims/graph-viewer-v1/graph-viewer-v1.png
+image: sims/graph-viewer-v1/graph-viewer-v1.png
+og:image: sims/graph-viewer-v1/graph-viewer-v1.png
+twitter:image: sims/graph-viewer-v1/graph-viewer-v1.png
 social:
    cards: false
 quality_score: 100

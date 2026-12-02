@@ -1,9 +1,9 @@
 ---
 title: IIR Prototype Comparison
 description: Compare Butterworth, Chebyshev I and II, elliptic and Bessel low-pass prototypes at the same order - magnitude, phase, group delay, step response and poles.
-image: /sims/iir-prototype-comparison/iir-prototype-comparison.png
-og:image: /sims/iir-prototype-comparison/iir-prototype-comparison.png
-twitter:image: /sims/iir-prototype-comparison/iir-prototype-comparison.png
+image: sims/iir-prototype-comparison/iir-prototype-comparison.png
+og:image: sims/iir-prototype-comparison/iir-prototype-comparison.png
+twitter:image: sims/iir-prototype-comparison/iir-prototype-comparison.png
 social:
    cards: false
 quality_score: 100

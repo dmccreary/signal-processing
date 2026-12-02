@@ -1,9 +1,9 @@
 ---
 title: Sampling Theorem Explorer
 description: Sample a sine wave at an adjustable rate, rebuild it from its samples, and see why a tone above the Nyquist frequency folds to a lower alias frequency.
-image: /sims/sampling-theorem-explorer/sampling-theorem-explorer.png
-og:image: /sims/sampling-theorem-explorer/sampling-theorem-explorer.png
-twitter:image: /sims/sampling-theorem-explorer/sampling-theorem-explorer.png
+image: sims/sampling-theorem-explorer/sampling-theorem-explorer.png
+og:image: sims/sampling-theorem-explorer/sampling-theorem-explorer.png
+twitter:image: sims/sampling-theorem-explorer/sampling-theorem-explorer.png
 social:
    cards: false
 quality_score: 100

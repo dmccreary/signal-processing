@@ -1,9 +1,9 @@
 ---
 title: Analog Modulation
 description: Compare amplitude modulation (AM) and frequency modulation (FM) of a sine carrier by a sine message, in time and as a line spectrum with its bandwidth.
-image: /sims/analog-mod/analog-mod.png
-og:image: /sims/analog-mod/analog-mod.png
-twitter:image: /sims/analog-mod/analog-mod.png
+image: sims/analog-mod/analog-mod.png
+og:image: sims/analog-mod/analog-mod.png
+twitter:image: sims/analog-mod/analog-mod.png
 social:
    cards: false
 quality_score: 100

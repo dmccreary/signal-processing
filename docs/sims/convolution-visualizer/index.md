@@ -1,9 +1,9 @@
 ---
 title: Convolution Visualizer
 description: Step through the flip-and-slide picture of convolution. The impulse response is time-reversed, shifted, multiplied by the input, and the area under the product builds the output y(t).
-image: /sims/convolution-visualizer/convolution-visualizer.png
-og:image: /sims/convolution-visualizer/convolution-visualizer.png
-twitter:image: /sims/convolution-visualizer/convolution-visualizer.png
+image: sims/convolution-visualizer/convolution-visualizer.png
+og:image: sims/convolution-visualizer/convolution-visualizer.png
+twitter:image: sims/convolution-visualizer/convolution-visualizer.png
 social:
    cards: false
 quality_score: 100

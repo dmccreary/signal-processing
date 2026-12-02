@@ -1,9 +1,9 @@
 ---
 title: Correlation and Matched Filtering
 description: Find copies of a known template hidden in noise by cross-correlating the received signal with the template, and compare the matched filter with a simple moving average.
-image: /sims/correlation-and-matched-filtering/correlation-and-matched-filtering.png
-og:image: /sims/correlation-and-matched-filtering/correlation-and-matched-filtering.png
-twitter:image: /sims/correlation-and-matched-filtering/correlation-and-matched-filtering.png
+image: sims/correlation-and-matched-filtering/correlation-and-matched-filtering.png
+og:image: sims/correlation-and-matched-filtering/correlation-and-matched-filtering.png
+twitter:image: sims/correlation-and-matched-filtering/correlation-and-matched-filtering.png
 social:
    cards: false
 quality_score: 100

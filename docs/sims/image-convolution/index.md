@@ -1,9 +1,9 @@
 ---
 title: 2-D Convolution and Image Filtering
-description: Slide a 3×3 or 5×5 kernel over a small grayscale image and see every multiply-add: blur, sharpen, Sobel and Laplacian kernels, padding, flipping and noise.
-image: /sims/image-convolution/image-convolution.png
-og:image: /sims/image-convolution/image-convolution.png
-twitter:image: /sims/image-convolution/image-convolution.png
+description: "Slide a 3×3 or 5×5 kernel over a small grayscale image and see every multiply-add: blur, sharpen, Sobel and Laplacian kernels, padding, flipping and noise."
+image: sims/image-convolution/image-convolution.png
+og:image: sims/image-convolution/image-convolution.png
+twitter:image: sims/image-convolution/image-convolution.png
 social:
    cards: false
 quality_score: 100

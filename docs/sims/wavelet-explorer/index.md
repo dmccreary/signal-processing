@@ -1,9 +1,9 @@
 ---
 title: Wavelet Explorer - CWT Scalogram and Haar DWT
 description: Compare a continuous wavelet transform scalogram (Morlet, Mexican hat, Haar) with a multilevel Haar DWT, and denoise a signal by hard thresholding.
-image: /sims/wavelet-explorer/wavelet-explorer.png
-og:image: /sims/wavelet-explorer/wavelet-explorer.png
-twitter:image: /sims/wavelet-explorer/wavelet-explorer.png
+image: sims/wavelet-explorer/wavelet-explorer.png
+og:image: sims/wavelet-explorer/wavelet-explorer.png
+twitter:image: sims/wavelet-explorer/wavelet-explorer.png
 social:
    cards: false
 quality_score: 100

@@ -17,7 +17,7 @@ concepts.
 
 We have used the following workflow to generate much of this website.
 
-<iframe src="../sims/book-gen-workflow/main.html" height="652px" scrolling="no"
+<iframe src="sims/book-gen-workflow/main.html" height="652px" scrolling="no"
   style="overflow: hidden;"></iframe>
 
 You can hover various items to see what tasks they execute.

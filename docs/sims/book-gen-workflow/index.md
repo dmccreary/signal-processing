@@ -1,9 +1,9 @@
 ---
 title: Book Build Workflow
 description: Interactive workflow diagram showing how a course description becomes a learning graph that feeds book-level outputs and chapter-level content.
-image: /sims/book-gen-workflow/book-gen-workflow.png
-og:image: /sims/book-gen-workflow/book-gen-workflow.png
-twitter:image: /sims/book-gen-workflow/book-gen-workflow.png
+image: sims/book-gen-workflow/book-gen-workflow.png
+og:image: sims/book-gen-workflow/book-gen-workflow.png
+twitter:image: sims/book-gen-workflow/book-gen-workflow.png
 social:
    cards: false
 quality_score: 100

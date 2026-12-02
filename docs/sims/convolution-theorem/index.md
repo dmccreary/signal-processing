@@ -1,9 +1,9 @@
 ---
 title: Convolution Theorem and Circular Convolution
 description: Compare linear convolution with L-point circular convolution computed as IDFT(DFT(x)·DFT(h)), and watch the tail wrap around when L < N + M − 1.
-image: /sims/convolution-theorem/convolution-theorem.png
-og:image: /sims/convolution-theorem/convolution-theorem.png
-twitter:image: /sims/convolution-theorem/convolution-theorem.png
+image: sims/convolution-theorem/convolution-theorem.png
+og:image: sims/convolution-theorem/convolution-theorem.png
+twitter:image: sims/convolution-theorem/convolution-theorem.png
 social:
    cards: false
 quality_score: 100

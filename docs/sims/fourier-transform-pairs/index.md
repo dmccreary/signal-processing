@@ -1,9 +1,9 @@
 ---
 title: Fourier Transform Pairs
 description: Explore five classic Fourier transform pairs and the time-scaling and time-shift properties, with each analytic X(f) checked against an FFT estimate.
-image: /sims/fourier-transform-pairs/fourier-transform-pairs.png
-og:image: /sims/fourier-transform-pairs/fourier-transform-pairs.png
-twitter:image: /sims/fourier-transform-pairs/fourier-transform-pairs.png
+image: sims/fourier-transform-pairs/fourier-transform-pairs.png
+og:image: sims/fourier-transform-pairs/fourier-transform-pairs.png
+twitter:image: sims/fourier-transform-pairs/fourier-transform-pairs.png
 social:
    cards: false
 quality_score: 100

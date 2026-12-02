@@ -1,9 +1,9 @@
 ---
 title: FFT with Two Oscillators
 description: A sine and a cosine oscillator are added and played; see their sum in the time domain and one FFT peak per oscillator in the magnitude spectrum.
-image: /sims/fft-2-osc/fft-2-osc.png
-og:image: /sims/fft-2-osc/fft-2-osc.png
-twitter:image: /sims/fft-2-osc/fft-2-osc.png
+image: sims/fft-2-osc/fft-2-osc.png
+og:image: sims/fft-2-osc/fft-2-osc.png
+twitter:image: sims/fft-2-osc/fft-2-osc.png
 social:
    cards: false
 quality_score: 100

@@ -1,9 +1,9 @@
 ---
 title: Time-Frequency Analysis Explorer
 description: Compute spectrograms of a chirp, an FSK signal and a note sequence, and vary the STFT window length, overlap and type to see the time-frequency trade-off.
-image: /sims/time-frequency-analysis-explorer/time-frequency-analysis-explorer.png
-og:image: /sims/time-frequency-analysis-explorer/time-frequency-analysis-explorer.png
-twitter:image: /sims/time-frequency-analysis-explorer/time-frequency-analysis-explorer.png
+image: sims/time-frequency-analysis-explorer/time-frequency-analysis-explorer.png
+og:image: sims/time-frequency-analysis-explorer/time-frequency-analysis-explorer.png
+twitter:image: sims/time-frequency-analysis-explorer/time-frequency-analysis-explorer.png
 social:
    cards: false
 quality_score: 100

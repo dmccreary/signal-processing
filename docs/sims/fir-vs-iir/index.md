@@ -1,9 +1,9 @@
 ---
 title: FIR vs IIR Filters
 description: Compare an FIR windowed-sinc and an IIR Butterworth low-pass with the same cutoff - response, phase, delay, cost and stability under coefficient rounding.
-image: /sims/fir-vs-iir/fir-vs-iir.png
-og:image: /sims/fir-vs-iir/fir-vs-iir.png
-twitter:image: /sims/fir-vs-iir/fir-vs-iir.png
+image: sims/fir-vs-iir/fir-vs-iir.png
+og:image: sims/fir-vs-iir/fir-vs-iir.png
+twitter:image: sims/fir-vs-iir/fir-vs-iir.png
 social:
    cards: false
 quality_score: 100

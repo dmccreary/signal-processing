@@ -63,12 +63,17 @@ This repository contains an intelligent textbook on signal processing that serve
 ### Building and Deployment
 
 ```bash
-# Build the site
-mkdocs build
+# Build the site (zensical env)
+zensical build --clean
 
-# Deploy to GitHub Pages
-mkdocs gh-deploy
+# Or with the classic MkDocs builder (mkdocs env) -- still the
+# authoritative strict-mode check for nav/link errors
+mkdocs build --strict
 ```
+
+Deployment is automatic: pushing to `main` triggers
+`.github/workflows/docs.yml`, which builds with Zensical and publishes to
+GitHub Pages via GitHub Actions (not `mkdocs gh-deploy`).
 
 ## 📁 Project Structure
 

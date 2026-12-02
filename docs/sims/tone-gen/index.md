@@ -1,9 +1,9 @@
 ---
 title: Tone Generator MicroSim
 description: A sine-wave tone generator with a live FFT spectrum - hear the tone, set its frequency and amplitude, and watch its single spectral peak move.
-image: /sims/tone-gen/tone-gen.png
-og:image: /sims/tone-gen/tone-gen.png
-twitter:image: /sims/tone-gen/tone-gen.png
+image: sims/tone-gen/tone-gen.png
+og:image: sims/tone-gen/tone-gen.png
+twitter:image: sims/tone-gen/tone-gen.png
 social:
    cards: false
 quality_score: 100

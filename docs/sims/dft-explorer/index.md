@@ -1,9 +1,9 @@
 ---
 title: DFT Explorer
 description: Build each DFT value X[k] by multiplying x[n] by a rotating phasor and adding the products head to tail, then rebuild x[n] from the bins you keep.
-image: /sims/dft-explorer/dft-explorer.png
-og:image: /sims/dft-explorer/dft-explorer.png
-twitter:image: /sims/dft-explorer/dft-explorer.png
+image: sims/dft-explorer/dft-explorer.png
+og:image: sims/dft-explorer/dft-explorer.png
+twitter:image: sims/dft-explorer/dft-explorer.png
 social:
    cards: false
 quality_score: 100

@@ -1,9 +1,9 @@
 ---
 title: Even and Odd Signal Decomposition
 description: Decompose a preset or hand-drawn signal x(t) into its even part and odd part, read the worked calculation at a probe time, and verify that the two parts sum back to x(t).
-image: /sims/even-and-odd-signal-decomposition/even-and-odd-signal-decomposition.png
-og:image: /sims/even-and-odd-signal-decomposition/even-and-odd-signal-decomposition.png
-twitter:image: /sims/even-and-odd-signal-decomposition/even-and-odd-signal-decomposition.png
+image: sims/even-and-odd-signal-decomposition/even-and-odd-signal-decomposition.png
+og:image: sims/even-and-odd-signal-decomposition/even-and-odd-signal-decomposition.png
+twitter:image: sims/even-and-odd-signal-decomposition/even-and-odd-signal-decomposition.png
 social:
    cards: false
 quality_score: 100

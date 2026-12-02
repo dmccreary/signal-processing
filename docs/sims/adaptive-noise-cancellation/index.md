@@ -1,9 +1,9 @@
 ---
 title: Adaptive Noise and Echo Cancellation
 description: One NLMS adaptive filter, three jobs - noise cancellation with a reference input, acoustic echo cancellation with double-talk, and channel equalization.
-image: /sims/adaptive-noise-cancellation/adaptive-noise-cancellation.png
-og:image: /sims/adaptive-noise-cancellation/adaptive-noise-cancellation.png
-twitter:image: /sims/adaptive-noise-cancellation/adaptive-noise-cancellation.png
+image: sims/adaptive-noise-cancellation/adaptive-noise-cancellation.png
+og:image: sims/adaptive-noise-cancellation/adaptive-noise-cancellation.png
+twitter:image: sims/adaptive-noise-cancellation/adaptive-noise-cancellation.png
 social:
    cards: false
 quality_score: 100

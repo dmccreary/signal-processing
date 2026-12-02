@@ -1,9 +1,9 @@
 ---
 title: FFT Live Audio from Microphone
 description: A live spectrum analyzer for your microphone with adjustable smoothness and FFT size, showing bin width, window length and the strongest peak.
-image: /sims/fft-live-audio/fft-live-audio.png
-og:image: /sims/fft-live-audio/fft-live-audio.png
-twitter:image: /sims/fft-live-audio/fft-live-audio.png
+image: sims/fft-live-audio/fft-live-audio.png
+og:image: sims/fft-live-audio/fft-live-audio.png
+twitter:image: sims/fft-live-audio/fft-live-audio.png
 social:
    cards: false
 quality_score: 100

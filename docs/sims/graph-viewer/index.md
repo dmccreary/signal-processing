@@ -1,9 +1,9 @@
 ---
 title: Learning Graph Viewer
 description: Explore the 200-concept learning graph of this course. Filter concepts by taxonomy category, search by name, and read live node, edge and foundational counts.
-image: /sims/graph-viewer/graph-viewer.png
-og:image: /sims/graph-viewer/graph-viewer.png
-twitter:image: /sims/graph-viewer/graph-viewer.png
+image: sims/graph-viewer/graph-viewer.png
+og:image: sims/graph-viewer/graph-viewer.png
+twitter:image: sims/graph-viewer/graph-viewer.png
 social:
    cards: false
 quality_score: 100

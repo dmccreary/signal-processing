@@ -1,9 +1,9 @@
 ---
 title: Quantization and Noise Shaping
 description: Quantize a full-scale waveform with 1 to 16 bits, see the quantization error and its spectrum, and measure how oversampling and noise shaping raise the SQNR in the signal band.
-image: /sims/quantization-and-noise-shaping/quantization-and-noise-shaping.png
-og:image: /sims/quantization-and-noise-shaping/quantization-and-noise-shaping.png
-twitter:image: /sims/quantization-and-noise-shaping/quantization-and-noise-shaping.png
+image: sims/quantization-and-noise-shaping/quantization-and-noise-shaping.png
+og:image: sims/quantization-and-noise-shaping/quantization-and-noise-shaping.png
+twitter:image: sims/quantization-and-noise-shaping/quantization-and-noise-shaping.png
 social:
    cards: false
 quality_score: 100

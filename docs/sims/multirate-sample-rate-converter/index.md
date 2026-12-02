@@ -1,9 +1,9 @@
 ---
 title: Multirate Sample Rate Converter
 description: Change a signal's sample rate by L/M and watch zero insertion create images, downsampling fold aliases, and the low-pass filter remove both.
-image: /sims/multirate-sample-rate-converter/multirate-sample-rate-converter.png
-og:image: /sims/multirate-sample-rate-converter/multirate-sample-rate-converter.png
-twitter:image: /sims/multirate-sample-rate-converter/multirate-sample-rate-converter.png
+image: sims/multirate-sample-rate-converter/multirate-sample-rate-converter.png
+og:image: sims/multirate-sample-rate-converter/multirate-sample-rate-converter.png
+twitter:image: sims/multirate-sample-rate-converter/multirate-sample-rate-converter.png
 social:
    cards: false
 quality_score: 100

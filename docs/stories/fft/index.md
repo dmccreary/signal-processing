@@ -1,6 +1,9 @@
 ---
-title: Algorithm of the Century: Cooley and Tukey's FFT Revolution
-og:image: /stories/fft/cover.jpg
+title: "Algorithm of the Century: Cooley and Tukey's FFT Revolution"
+image: stories/fft/cover.jpg
+og:image: stories/fft/cover.jpg
+social:
+   cards: false
 ---
 # Algorithm of the Century: Cooley and Tukey's FFT Revolution
 

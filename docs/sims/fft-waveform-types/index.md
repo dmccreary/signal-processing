@@ -1,9 +1,9 @@
 ---
 title: FFT Waveform Types
 description: Compare the harmonic spectra of sine, square, triangle and sawtooth waves - which harmonics each shape contains and how fast they decay.
-image: /sims/fft-waveform-types/fft-waveform-types.png
-og:image: /sims/fft-waveform-types/fft-waveform-types.png
-twitter:image: /sims/fft-waveform-types/fft-waveform-types.png
+image: sims/fft-waveform-types/fft-waveform-types.png
+og:image: sims/fft-waveform-types/fft-waveform-types.png
+twitter:image: sims/fft-waveform-types/fft-waveform-types.png
 social:
    cards: false
 quality_score: 100

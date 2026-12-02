@@ -1,9 +1,9 @@
 ---
 title: Frequency Detection
 description: A winding machine wraps a sine wave around a spinning circle; the center of mass of the wound curve reveals the signal frequency, as the Fourier transform does.
-image: /sims/frequency-detection/frequency-detection.png
-og:image: /sims/frequency-detection/frequency-detection.png
-twitter:image: /sims/frequency-detection/frequency-detection.png
+image: sims/frequency-detection/frequency-detection.png
+og:image: sims/frequency-detection/frequency-detection.png
+twitter:image: sims/frequency-detection/frequency-detection.png
 social:
    cards: false
 quality_score: 100

@@ -1,9 +1,9 @@
 ---
 title: Adaptive Algorithm Comparison Tool
 description: LMS, NLMS and RLS identify the same unknown FIR plant from the same noisy data. Compare convergence speed, steady-state error, stability and tracking.
-image: /sims/adaptive-algorithm-comparison-tool/adaptive-algorithm-comparison-tool.png
-og:image: /sims/adaptive-algorithm-comparison-tool/adaptive-algorithm-comparison-tool.png
-twitter:image: /sims/adaptive-algorithm-comparison-tool/adaptive-algorithm-comparison-tool.png
+image: sims/adaptive-algorithm-comparison-tool/adaptive-algorithm-comparison-tool.png
+og:image: sims/adaptive-algorithm-comparison-tool/adaptive-algorithm-comparison-tool.png
+twitter:image: sims/adaptive-algorithm-comparison-tool/adaptive-algorithm-comparison-tool.png
 social:
    cards: false
 quality_score: 100

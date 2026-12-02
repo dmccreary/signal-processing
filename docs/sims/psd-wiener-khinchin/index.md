@@ -1,9 +1,9 @@
 ---
 title: Power Spectral Density and the Wiener-Khinchin Theorem
 description: Estimate a PSD two ways, by averaged periodograms and by the Fourier transform of the sample autocorrelation, and compare both with the exact S(ω).
-image: /sims/psd-wiener-khinchin/psd-wiener-khinchin.png
-og:image: /sims/psd-wiener-khinchin/psd-wiener-khinchin.png
-twitter:image: /sims/psd-wiener-khinchin/psd-wiener-khinchin.png
+image: sims/psd-wiener-khinchin/psd-wiener-khinchin.png
+og:image: sims/psd-wiener-khinchin/psd-wiener-khinchin.png
+twitter:image: sims/psd-wiener-khinchin/psd-wiener-khinchin.png
 social:
    cards: false
 quality_score: 100

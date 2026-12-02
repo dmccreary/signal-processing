@@ -1,9 +1,9 @@
 ---
 title: Signal Processing Word Cloud
 description: A word cloud of 51 key signal processing terms, sized by relative weight, that previews the vocabulary students meet in this book.
-image: /sims/wordcloud/wordcloud.png
-og:image: /sims/wordcloud/wordcloud.png
-twitter:image: /sims/wordcloud/wordcloud.png
+image: sims/wordcloud/wordcloud.png
+og:image: sims/wordcloud/wordcloud.png
+twitter:image: sims/wordcloud/wordcloud.png
 social:
    cards: false
 quality_score: 100

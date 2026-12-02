@@ -1,9 +1,9 @@
 ---
 title: Complex Plane
 description: Interactive visualization of complex numbers in the complex plane, showing both rectangular (a + bi) and polar (r angle theta) forms with geometric representations.
-image: /sims/complex-plane/complex-plane.png
-og:image: /sims/complex-plane/complex-plane.png
-twitter:image: /sims/complex-plane/complex-plane.png
+image: sims/complex-plane/complex-plane.png
+og:image: sims/complex-plane/complex-plane.png
+twitter:image: sims/complex-plane/complex-plane.png
 social:
    cards: false
 quality_score: 95

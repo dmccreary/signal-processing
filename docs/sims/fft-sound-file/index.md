@@ -1,9 +1,9 @@
 ---
 title: FFT of Sound File
 description: A music player with a track list that shows the waveform and the FFT frequency spectrum of the song you are listening to.
-image: /sims/fft-sound-file/fft-sound-file.png
-og:image: /sims/fft-sound-file/fft-sound-file.png
-twitter:image: /sims/fft-sound-file/fft-sound-file.png
+image: sims/fft-sound-file/fft-sound-file.png
+og:image: sims/fft-sound-file/fft-sound-file.png
+twitter:image: sims/fft-sound-file/fft-sound-file.png
 social:
    cards: false
 quality_score: 100

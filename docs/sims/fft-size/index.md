@@ -1,9 +1,9 @@
 ---
 title: FFT Size MicroSim
 description: A sine wave analysed with FFT sizes from 512 to 8192 bins. Larger FFTs give narrower bins and peaks but need a longer analysis window.
-image: /sims/fft-size/fft-size.png
-og:image: /sims/fft-size/fft-size.png
-twitter:image: /sims/fft-size/fft-size.png
+image: sims/fft-size/fft-size.png
+og:image: sims/fft-size/fft-size.png
+twitter:image: sims/fft-size/fft-size.png
 social:
    cards: false
 quality_score: 100

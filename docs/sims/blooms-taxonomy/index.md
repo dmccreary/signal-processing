@@ -1,9 +1,9 @@
 ---
 title: Bloom's Taxonomy
 description: Interactive stepped pyramid of the six levels of Bloom's taxonomy, Remember to Create. Hover over or tap a level to read its description.
-image: /sims/blooms-taxonomy/blooms-taxonomy.png
-og:image: /sims/blooms-taxonomy/blooms-taxonomy.png
-twitter:image: /sims/blooms-taxonomy/blooms-taxonomy.png
+image: sims/blooms-taxonomy/blooms-taxonomy.png
+og:image: sims/blooms-taxonomy/blooms-taxonomy.png
+twitter:image: sims/blooms-taxonomy/blooms-taxonomy.png
 social:
    cards: false
 quality_score: 100

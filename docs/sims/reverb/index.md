@@ -1,9 +1,9 @@
 ---
 title: Sound Reverb Effect
 description: Play a music clip through a convolution reverb, set the decay time and the dry/wet mix, and watch the reverb tail fade after the source stops.
-image: /sims/reverb/reverb.png
-og:image: /sims/reverb/reverb.png
-twitter:image: /sims/reverb/reverb.png
+image: sims/reverb/reverb.png
+og:image: sims/reverb/reverb.png
+twitter:image: sims/reverb/reverb.png
 social:
    cards: false
 quality_score: 100

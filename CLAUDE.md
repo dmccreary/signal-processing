@@ -4,21 +4,27 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-This is an educational website for "Signal Processing with AI" - a college-level textbook hosted on GitHub Pages using MkDocs Material theme. The site contains interactive microsimulations, educational content, stories, and circuit diagrams to teach signal processing concepts.
+This is an educational website for "Signal Processing with AI" - a college-level textbook hosted on GitHub Pages, built with both MkDocs Material and Zensical (the Rust-based successor to MkDocs from the Material team). The site contains interactive microsimulations, educational content, stories, and circuit diagrams to teach signal processing concepts.
 
 ## Development Commands
 
-### MkDocs Operations
-- **Build site**: `mkdocs build` - Creates the site in `site/` directory
-- **Local development**: `mkdocs serve` - Serves at http://localhost:8000 with auto-reload
-- **Deploy to GitHub Pages**: `mkdocs gh-deploy` - Pushes to gh-pages branch (does not commit source)
+### Build and Deploy
+- **Build site (Zensical, fast check while iterating)**: `zensical build --clean` - Creates the site in `site/` directory
+- **Build site (MkDocs, authoritative check)**: `mkdocs build --strict` - catches nav/link errors Zensical doesn't flag
+- **Local development**: `mkdocs serve` (MkDocs env) or `zensical serve` (zensical env) - never start or kill this yourself, the author runs it in their own terminal
+- **Deploy to GitHub Pages**: automatic via `.github/workflows/docs.yml` on every push to `main` (builds with `zensical build --clean`) -- not `mkdocs gh-deploy`
 
 ### Environment Setup
 ```bash
-# If using conda (recommended for this project)
+# MkDocs env
 conda create -n mkdocs python=3
 conda activate mkdocs
 pip install mkdocs "mkdocs-material[imaging]"
+
+# Zensical env (separate -- pymdown-extensions pins conflict with the mkdocs env)
+conda create -n zensical python=3
+conda activate zensical
+pip install zensical
 
 # For social cards on Mac (if needed)
 brew install cairo freetype libffi libjpeg libpng zlib
@@ -29,7 +35,6 @@ export DYLD_FALLBACK_LIBRARY_PATH=/opt/homebrew/lib
 - **Generate chapter structure**: `python docs/chapters/gen-index-files.py` - Creates index.md files for all 20 chapters
 - **CSV to JSON conversion**: `python src/csv-to-json/csv-to-json.py` - Converts concept data formats
 - **Sort glossary**: `python src/glossary/sort-glossary.py` - Alphabetizes glossary entries
-- **Setup script**: `python setup.py` - Installs custom MkDocs plugins
 
 ### Image Optimization Scripts
 - **Complete optimization workflow**: `python src/resize-images/run_optimization.py` - Runs full image optimization process

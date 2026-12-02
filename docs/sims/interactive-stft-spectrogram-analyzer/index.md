@@ -1,9 +1,9 @@
 ---
 title: Interactive STFT Spectrogram Analyzer
 description: Compare short- and long-window STFT spectrograms of one test signal and use cursors to see what each window can and cannot separate in time and frequency.
-image: /sims/interactive-stft-spectrogram-analyzer/interactive-stft-spectrogram-analyzer.png
-og:image: /sims/interactive-stft-spectrogram-analyzer/interactive-stft-spectrogram-analyzer.png
-twitter:image: /sims/interactive-stft-spectrogram-analyzer/interactive-stft-spectrogram-analyzer.png
+image: sims/interactive-stft-spectrogram-analyzer/interactive-stft-spectrogram-analyzer.png
+og:image: sims/interactive-stft-spectrogram-analyzer/interactive-stft-spectrogram-analyzer.png
+twitter:image: sims/interactive-stft-spectrogram-analyzer/interactive-stft-spectrogram-analyzer.png
 social:
    cards: false
 quality_score: 100

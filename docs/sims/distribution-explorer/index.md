@@ -1,9 +1,9 @@
 ---
 title: Probability Distribution Explorer
 description: Sample uniform, Gaussian, exponential, binomial and Poisson distributions, compare sample and true mean and variance, and watch the central limit theorem.
-image: /sims/distribution-explorer/distribution-explorer.png
-og:image: /sims/distribution-explorer/distribution-explorer.png
-twitter:image: /sims/distribution-explorer/distribution-explorer.png
+image: sims/distribution-explorer/distribution-explorer.png
+og:image: sims/distribution-explorer/distribution-explorer.png
+twitter:image: sims/distribution-explorer/distribution-explorer.png
 social:
    cards: false
 quality_score: 100
