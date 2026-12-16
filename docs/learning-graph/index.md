@@ -1,5 +1,7 @@
 # Learning Graph for Signal Processing
 
+[Open the Learning Graph Viewer Fullscreen](../sims/graph-viewer/main.html){ .md-button .md-button--primary }
+
 Welcome to the learning graph section for **Introduction to Signal Processing with AI**. This section contains a comprehensive knowledge graph of 200 concepts that map the learning dependencies and structure of this course.
 
 ## What is a Learning Graph?
